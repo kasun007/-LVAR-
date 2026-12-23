@@ -1,0 +1,105 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Domain\Catalogue\Enums\ImageView;
+use App\Models\Category;
+use App\Models\City;
+use App\Models\District;
+use App\Models\Product;
+use App\Models\ShippingRate;
+use Database\Seeders\CatalogueSeeder;
+use Database\Seeders\DatabaseSeeder;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Storage;
+
+beforeEach(function (): void {
+    Queue::fake();
+    Storage::fake('public');
+    config(['store.image_disk' => 'public']);
+});
+
+it('seeds 24 published products over all six categories', function (): void {
+    $this->seed(DatabaseSeeder::class);
+
+    expect(Product::query()->published()->count())->toBe(24)
+        ->and(Category::query()->visible()->pluck('name')->all())
+        ->toBe(['Dresses', 'Tops', 'Shirts', 'Trousers', 'Skirts', 'Accessories']);
+
+    foreach (Category::query()->withCount('products')->get() as $category) {
+        expect($category->products_count)->toBe(4, "{$category->name} should have 4 products.");
+    }
+});
+
+it('seeds some products that have sold out', function (): void {
+    $this->seed(DatabaseSeeder::class);
+
+    $products = Product::query()->with('variants')->get();
+
+    expect($products->filter->isSoldOut()->count())->toBe(3)
+        ->and($products->reject->isSoldOut()->count())->toBe(21);
+});
+
+it('PDP-1 gives every colour of every product a front, back and detail image', function (): void {
+    $this->seed(DatabaseSeeder::class);
+
+    foreach (Product::query()->with(['images', 'variants.colour'])->get() as $product) {
+        foreach ($product->colours() as $colour) {
+            $views = $product->images->where('colour_id', $colour->id)->map(fn ($image) => $image->view)->all();
+
+            expect(array_values($views))->toBe(ImageView::cases(), "{$product->name} in {$colour->name}");
+        }
+    }
+});
+
+it('ADM-4 seeds accessories in One size and clothing in XS to XL', function (): void {
+    $this->seed(DatabaseSeeder::class);
+
+    $bag = Product::query()->where('slug', 'soft-fold-bag')->with('variants')->firstOrFail();
+    $dress = Product::query()->where('slug', 'bias-slip-dress')->with('variants')->firstOrFail();
+
+    expect($bag->variants->pluck('size.value')->unique()->values()->all())->toBe(['One size'])
+        ->and($dress->variants->pluck('size.value')->unique()->values()->all())->toBe(['XS', 'S', 'M', 'L', 'XL']);
+});
+
+it('CHK-2 seeds all 25 districts, each with towns', function (): void {
+    $this->seed(DatabaseSeeder::class);
+
+    expect(District::query()->count())->toBe(25)
+        ->and(District::query()->whereDoesntHave('cities')->count())->toBe(0)
+        ->and(District::query()->distinct()->count('province'))->toBe(9);
+});
+
+it('CHK-3 seeds standard delivery everywhere and express only in Colombo', function (): void {
+    $this->seed(DatabaseSeeder::class);
+
+    expect(ShippingRate::query()->where('method', 'standard')->where('price_lkr', 450)->count())->toBe(25)
+        ->and(ShippingRate::query()->where('method', 'express')->with('district')->get()->map(fn ($rate) => [$rate->district->name, $rate->price_lkr])->all())
+        ->toBe([['Colombo', 950]]);
+});
+
+it('can be run again without making duplicates', function (): void {
+    $this->seed(DatabaseSeeder::class);
+    $this->seed(DatabaseSeeder::class);
+
+    expect(Product::query()->count())->toBe(24)
+        ->and(District::query()->count())->toBe(25)
+        ->and(City::query()->count())->toBe(City::query()->distinct()->count('name'))
+        ->and(ShippingRate::query()->count())->toBe(26);
+});
+
+it('refuses to put placeholder products into production', function (): void {
+    app()->detectEnvironment(fn (): string => 'production');
+
+    // Called directly: db:seed would stop at its production prompt first.
+    app(CatalogueSeeder::class)->run();
+})->throws(RuntimeException::class, 'must not be seeded in production');
+
+it('seeds only reference data in production', function (): void {
+    app()->detectEnvironment(fn (): string => 'production');
+
+    app(DatabaseSeeder::class)->setContainer(app())->__invoke();
+
+    expect(District::query()->count())->toBe(25)
+        ->and(Product::query()->count())->toBe(0);
+});

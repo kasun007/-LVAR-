@@ -5,23 +5,28 @@ declare(strict_types=1);
 namespace Database\Seeders;
 
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        // Reference data the store needs everywhere, production included.
+        $this->call([
+            DistrictSeeder::class,
+            ShippingRateSeeder::class,
         ]);
+
+        if (app()->isProduction()) {
+            return;
+        }
+
+        // Local and staging only: placeholder products and a sample customer.
+        $this->call(CatalogueSeeder::class);
+
+        User::query()->firstOrCreate(
+            ['email' => 'customer@example.com'],
+            ['name' => 'Sample Customer', 'password' => 'password'],
+        );
     }
 }

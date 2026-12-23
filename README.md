@@ -42,6 +42,15 @@ Ports can be changed in `.env` (`APP_PORT`, `VITE_PORT`, `DB_FORWARD_PORT`, `MAI
 
 The `prod` target in the same Dockerfile builds a slim image with compiled assets and no dev tools.
 
+## Data
+
+`make fresh` rebuilds the database and seeds it:
+
+- **Everywhere:** Sri Lanka's 25 districts with their main towns, and delivery rates (standard LKR 450 everywhere, express LKR 950 in Colombo only).
+- **Outside production only:** 24 demonstration products over six categories, three of them sold out, with placeholder photographs, three collections, and a sample customer (`customer@example.com`, password `password`). The seeder refuses to run in production.
+
+Product photographs are checked (JPEG, PNG or WebP, up to 10 MB), turned the right way up, stripped of metadata and saved under a random name. The `queue` service then makes WebP copies at 480, 960, 1600 and 2400px wide.
+
 ## Checks
 
 Every check from `CLAUDE.md` runs inside the container:

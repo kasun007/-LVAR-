@@ -19,26 +19,26 @@ make down      # stop
 make help      # every command
 ```
 
-| Service | Address |
-| --- | --- |
-| Store | <http://localhost:8000> |
-| Vite (hot reload) | <http://localhost:5173> |
-| Mailpit (outgoing mail) | <http://localhost:8025> |
-| PostgreSQL | `localhost:5432`, user `store`, password `secret` |
+| Service                 | Address                                           |
+| ----------------------- | ------------------------------------------------- |
+| Store                   | <http://localhost:8000>                           |
+| Vite (hot reload)       | <http://localhost:5173>                           |
+| Mailpit (outgoing mail) | <http://localhost:8025>                           |
+| PostgreSQL              | `localhost:5432`, user `store`, password `secret` |
 
 Ports can be changed in `.env` (`APP_PORT`, `VITE_PORT`, `DB_FORWARD_PORT`, `MAILPIT_PORT`).
 
 ### Containers
 
-| Service | Image | Role |
-| --- | --- | --- |
-| `app` | `docker/php/Dockerfile`, target `dev` | PHP-FPM 8.5 with Node 24, Composer and PCOV |
-| `web` | nginx | Serves `public/` and passes PHP to `app` |
-| `vite` | same as `app` | `npm run dev` |
-| `queue` | same as `app` | `php artisan queue:work` |
-| `scheduler` | same as `app` | `php artisan schedule:work` |
-| `db` | postgres 18 | Main database and a separate `testing` database, both with `pg_trgm` |
-| `mailpit` | mailpit | Catches every email sent locally |
+| Service     | Image                                 | Role                                                                 |
+| ----------- | ------------------------------------- | -------------------------------------------------------------------- |
+| `app`       | `docker/php/Dockerfile`, target `dev` | PHP-FPM 8.5 with Node 24, Composer and PCOV                          |
+| `web`       | nginx                                 | Serves `public/` and passes PHP to `app`                             |
+| `vite`      | same as `app`                         | `npm run dev`                                                        |
+| `queue`     | same as `app`                         | `php artisan queue:work`                                             |
+| `scheduler` | same as `app`                         | `php artisan schedule:work`                                          |
+| `db`        | postgres 18                           | Main database and a separate `testing` database, both with `pg_trgm` |
+| `mailpit`   | mailpit                               | Catches every email sent locally                                     |
 
 The `prod` target in the same Dockerfile builds a slim image with compiled assets and no dev tools.
 

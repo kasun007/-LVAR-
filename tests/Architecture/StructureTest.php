@@ -16,7 +16,24 @@ arch('value objects are final and readonly')
     ->expect('App\Domain\Shared')
     ->classes()
     ->toBeFinal()
+    ->toBeReadonly()
+    ->ignoring('App\Domain\Shared\Exceptions');
+
+arch('data objects are final and readonly')
+    ->expect('App\Domain\*\Data')
+    ->classes()
+    ->toBeFinal()
     ->toBeReadonly();
+
+arch('domain errors are named, final exceptions')
+    ->expect('App\Domain\*\Exceptions')
+    ->classes()
+    ->toExtend(DomainException::class)
+    ->toBeFinal();
+
+arch('enums in the domain are backed by strings')
+    ->expect('App\Domain\*\Enums')
+    ->toBeStringBackedEnums();
 
 arch('no debugging calls are left behind')
     ->expect(['dd', 'dump', 'ray', 'var_dump', 'print_r', 'die'])

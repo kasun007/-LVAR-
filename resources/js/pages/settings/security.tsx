@@ -112,6 +112,7 @@ export default function Security(props: Props) {
                             <div className="flex items-center gap-4">
                                 <Button
                                     disabled={processing}
+                                    type="submit"
                                     data-test="update-password-button"
                                 >
                                     Save
@@ -127,7 +128,6 @@ export default function Security(props: Props) {
                 requiresConfirmation={props.requiresConfirmation}
                 twoFactorEnabled={props.twoFactorEnabled}
             />
-
         </>
     );
 }

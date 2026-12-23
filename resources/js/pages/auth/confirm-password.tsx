@@ -11,7 +11,6 @@ export default function ConfirmPassword() {
         <>
             <Head title="Confirm password" />
 
-
             <Form {...store.form()} resetOnSuccess={['password']}>
                 {({ processing, errors }) => (
                     <div className="space-y-6">
@@ -32,6 +31,7 @@ export default function ConfirmPassword() {
                             <Button
                                 className="w-full"
                                 disabled={processing}
+                                type="submit"
                                 data-test="confirm-password-button"
                             >
                                 {processing && <Spinner />}

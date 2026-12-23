@@ -15,7 +15,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
             <Head title="Forgot password" />
 
             {status && (
-                <div className="mb-4 text-center text-sm font-medium text-green-600">
+                <div className="text-green-600 mb-4 text-center text-sm font-medium">
                     {status}
                 </div>
             )}
@@ -42,6 +42,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
                                 <Button
                                     className="w-full"
                                     disabled={processing}
+                                    type="submit"
                                     data-test="email-password-reset-link-button"
                                 >
                                     {processing && (

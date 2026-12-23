@@ -13,8 +13,7 @@ type PageProps = {
     auth: Auth;
 };
 
-export default function Profile(
-) {
+export default function Profile() {
     const { auth } = usePage<PageProps>().props;
 
     return (
@@ -45,7 +44,7 @@ export default function Profile(
                                 <Input
                                     id="name"
                                     className="mt-1 block w-full"
-                                    defaultValue={auth.user.name}
+                                    defaultValue={auth.user?.name}
                                     name="name"
                                     required
                                     autoComplete="name"
@@ -65,7 +64,7 @@ export default function Profile(
                                     id="email"
                                     type="email"
                                     className="mt-1 block w-full"
-                                    defaultValue={auth.user.email}
+                                    defaultValue={auth.user?.email}
                                     name="email"
                                     required
                                     autoComplete="username"
@@ -78,10 +77,10 @@ export default function Profile(
                                 />
                             </div>
 
-
                             <div className="flex items-center gap-4">
                                 <Button
                                     disabled={processing}
+                                    type="submit"
                                     data-test="update-profile-button"
                                 >
                                     Save

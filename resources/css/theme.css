@@ -1,0 +1,86 @@
+/* Generated from tokens.json for Tailwind CSS 4. Import after tailwindcss in resources/css/app.css. */
+@font-face {
+    font-family: 'Libre Caslon Display';
+    src: url('../fonts/LibreCaslonDisplay-Regular.woff2') format('woff2');
+    font-weight: 400;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Hanken Grotesk';
+    src: url('../fonts/HankenGrotesk-Variable.woff2') format('woff2');
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+@theme {
+    --color-*: initial;
+    --color-off-white: #fcfbf9;
+    --color-ivory: #f4f1ea;
+    --color-beige: #e4dccf;
+    --color-sand: #c8b9a3;
+    --color-black: #0f0e0d;
+    --color-charcoal: #2c2a28;
+    --color-ink-muted: #645e56;
+    --color-on-dark: #fcfbf9;
+    --color-on-dark-muted: #c4bdb2;
+    --color-hairline: #ded8cd;
+    --color-edge: #857d72;
+    --color-focus: #0f0e0d;
+    --color-success: #2a5a4c;
+    --color-caution: #7a5310;
+    --color-danger: #8e2a1c;
+    --font-serif: 'Libre Caslon Display', 'Times New Roman', serif;
+    --font-sans: 'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif;
+    --text-campaign: 56px;
+    --text-campaign--line-height: 62px;
+    --text-campaign--font-weight: 400;
+    --text-campaign--letter-spacing: 0.01em;
+    --text-display-lg: 64px;
+    --text-display-lg--line-height: 66px;
+    --text-display-lg--font-weight: 400;
+    --text-display-lg--letter-spacing: -0.01em;
+    --text-title: 40px;
+    --text-title--line-height: 44px;
+    --text-title--font-weight: 400;
+    --text-title--letter-spacing: -0.005em;
+    --text-title-sm: 28px;
+    --text-title-sm--line-height: 34px;
+    --text-title-sm--font-weight: 400;
+    --text-lead: 20px;
+    --text-lead--line-height: 30px;
+    --text-lead--font-weight: 400;
+    --text-body: 16px;
+    --text-body--line-height: 26px;
+    --text-body--font-weight: 400;
+    --text-ui: 15px;
+    --text-ui--line-height: 20px;
+    --text-ui--font-weight: 500;
+    --text-small: 14px;
+    --text-small--line-height: 20px;
+    --text-small--font-weight: 400;
+    --text-caps: 13px;
+    --text-caps--line-height: 18px;
+    --text-caps--font-weight: 500;
+    --text-caps--letter-spacing: 0.1em;
+    --text-micro: 12px;
+    --text-micro--line-height: 16px;
+    --text-micro--font-weight: 500;
+    --spacing-s1: 4px;
+    --spacing-s2: 8px;
+    --spacing-s3: 12px;
+    --spacing-s4: 16px;
+    --spacing-s5: 24px;
+    --spacing-s6: 40px;
+    --spacing-s7: 64px;
+    --spacing-s8: 120px;
+    --spacing-control: 52px;
+    --spacing-control-sm: 44px;
+    --spacing-header: 72px;
+    --spacing-drawer: 460px;
+    --spacing-container: 1440px;
+    --shadow-lift: 0 16px 48px -12px #0f0e0d38;
+    --breakpoint-*: initial;
+    --breakpoint-md: 701px;
+    --breakpoint-lg: 1081px;
+    --breakpoint-xl: 1440px;
+}

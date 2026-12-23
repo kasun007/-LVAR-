@@ -1,143 +1,154 @@
 @import 'tailwindcss';
-
 @import 'tw-animate-css';
+
+/*
+ * The design theme. A copy of design-reference/theme.css, which stays the
+ * source of truth: regenerate this file from tokens.json, never edit it by hand.
+ * It switches the default Tailwind colours and breakpoints off on purpose.
+ */
+@import './theme.css';
 
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 
+/* There is no dark theme. Keep `dark:` classes in the starter parts inert. */
 @custom-variant dark (&:is(.dark *));
 
-@theme {
-    --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
-        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-        'Noto Color Emoji';
+/*
+ * Bridge for the starter kit's shadcn/ui parts (dialog, sheet, select,
+ * accordion and the account settings screens). Every name points at a
+ * theme colour, so nothing here introduces a new value.
+ */
+@theme inline {
+    --color-background: var(--color-off-white);
+    --color-foreground: var(--color-charcoal);
+    --color-card: var(--color-off-white);
+    --color-card-foreground: var(--color-charcoal);
+    --color-popover: var(--color-off-white);
+    --color-popover-foreground: var(--color-charcoal);
+    --color-primary: var(--color-black);
+    --color-primary-foreground: var(--color-on-dark);
+    --color-secondary: var(--color-ivory);
+    --color-secondary-foreground: var(--color-charcoal);
+    --color-muted: var(--color-ivory);
+    --color-muted-foreground: var(--color-ink-muted);
+    --color-accent: var(--color-ivory);
+    --color-accent-foreground: var(--color-charcoal);
+    --color-destructive: var(--color-danger);
+    --color-destructive-foreground: var(--color-on-dark);
+    --color-border: var(--color-hairline);
+    --color-input: var(--color-edge);
+    --color-ring: var(--color-focus);
+    --color-sidebar: var(--color-ivory);
+    --color-sidebar-foreground: var(--color-charcoal);
+    --color-sidebar-primary: var(--color-black);
+    --color-sidebar-primary-foreground: var(--color-on-dark);
+    --color-sidebar-accent: var(--color-beige);
+    --color-sidebar-accent-foreground: var(--color-charcoal);
+    --color-sidebar-border: var(--color-hairline);
+    --color-sidebar-ring: var(--color-focus);
 
-    --radius-lg: var(--radius);
-    --radius-md: calc(var(--radius) - 2px);
-    --radius-sm: calc(var(--radius) - 4px);
+    /* Square corners everywhere (DESIGN section 10). */
+    --radius-xs: 0;
+    --radius-sm: 0;
+    --radius-md: 0;
+    --radius-lg: 0;
+    --radius-xl: 0;
+    --radius-2xl: 0;
+    --radius-full: 9999px;
 
-    --color-background: var(--background);
-    --color-foreground: var(--foreground);
+    /* Motion timings (DESIGN section 10). */
+    --default-transition-duration: 240ms;
+    --animate-fade: fade 500ms ease both;
 
-    --color-card: var(--card);
-    --color-card-foreground: var(--card-foreground);
-
-    --color-popover: var(--popover);
-    --color-popover-foreground: var(--popover-foreground);
-
-    --color-primary: var(--primary);
-    --color-primary-foreground: var(--primary-foreground);
-
-    --color-secondary: var(--secondary);
-    --color-secondary-foreground: var(--secondary-foreground);
-
-    --color-muted: var(--muted);
-    --color-muted-foreground: var(--muted-foreground);
-
-    --color-accent: var(--accent);
-    --color-accent-foreground: var(--accent-foreground);
-
-    --color-destructive: var(--destructive);
-    --color-destructive-foreground: var(--destructive-foreground);
-
-    --color-border: var(--border);
-    --color-input: var(--input);
-    --color-ring: var(--ring);
-
-    --color-chart-1: var(--chart-1);
-    --color-chart-2: var(--chart-2);
-    --color-chart-3: var(--chart-3);
-    --color-chart-4: var(--chart-4);
-    --color-chart-5: var(--chart-5);
-
-    --color-sidebar: var(--sidebar);
-    --color-sidebar-foreground: var(--sidebar-foreground);
-    --color-sidebar-primary: var(--sidebar-primary);
-    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-    --color-sidebar-accent: var(--sidebar-accent);
-    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-    --color-sidebar-border: var(--sidebar-border);
-    --color-sidebar-ring: var(--sidebar-ring);
-}
-
-:root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --destructive-foreground: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.87 0 0);
-    --chart-1: oklch(0.646 0.222 41.116);
-    --chart-2: oklch(0.6 0.118 184.704);
-    --chart-3: oklch(0.398 0.07 227.392);
-    --chart-4: oklch(0.828 0.189 84.429);
-    --chart-5: oklch(0.769 0.188 70.08);
-    --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.87 0 0);
-}
-
-.dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.145 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.145 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.985 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.396 0.141 25.723);
-    --destructive-foreground: oklch(0.637 0.237 25.331);
-    --border: oklch(0.269 0 0);
-    --input: oklch(0.269 0 0);
-    --ring: oklch(0.439 0 0);
-    --chart-1: oklch(0.488 0.243 264.376);
-    --chart-2: oklch(0.696 0.17 162.48);
-    --chart-3: oklch(0.769 0.188 70.08);
-    --chart-4: oklch(0.627 0.265 303.9);
-    --chart-5: oklch(0.645 0.246 16.439);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.985 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(0.269 0 0);
-    --sidebar-ring: oklch(0.439 0 0);
+    @keyframes fade {
+        from {
+            opacity: 0;
+        }
+    }
 }
 
 @layer base {
     * {
-        @apply border-border outline-ring/50;
+        @apply border-hairline;
+    }
+
+    html {
+        @apply bg-off-white;
+        -webkit-text-size-adjust: 100%;
     }
 
     body {
-        @apply bg-background text-foreground;
+        @apply bg-off-white font-sans text-body text-charcoal antialiased;
     }
+
+    /* On phones the large type steps down (DESIGN section 10). */
+    @media (width < 701px) {
+        :root {
+            --text-campaign: 36px;
+            --text-campaign--line-height: 42px;
+            --text-display-lg: 40px;
+            --text-display-lg--line-height: 43px;
+            --text-title: 32px;
+            --text-title--line-height: 37px;
+        }
+    }
+
+    h1,
+    h2,
+    h3 {
+        text-wrap: balance;
+    }
+
+    /* Focus is a 2px outline with a 2px gap. */
+    :focus-visible {
+        outline: 2px solid var(--color-focus);
+        outline-offset: 2px;
+    }
+
+    button:not(:disabled),
+    [role='button']:not(:disabled) {
+        cursor: pointer;
+    }
+
+    /* With Reduce Motion on, change at once. */
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
+}
+
+/* An underline that draws in from the left on hover, used by navigation. */
+@utility link-draw {
+    background: linear-gradient(currentColor, currentColor) 0 calc(100% - 9px) /
+        0 1px no-repeat;
+    transition: background-size 320ms ease;
+
+    &:hover,
+    &[aria-current='page'] {
+        background-size: 100% 1px;
+    }
+}
+
+/* A plain underline for text links. */
+@utility link-underline {
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+
+    &:hover {
+        text-decoration-thickness: 2px;
+    }
+}
+
+/* Inertia page changes use the View Transitions API: 300ms. */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 300ms;
 }

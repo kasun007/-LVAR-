@@ -21,7 +21,6 @@ export default function Login({ status, canResetPassword }: Props) {
         <>
             <Head title="Log in" />
 
-
             <Form
                 {...store.form()}
                 resetOnSuccess={['password']}
@@ -101,7 +100,7 @@ export default function Login({ status, canResetPassword }: Props) {
             </Form>
 
             {status && (
-                <div className="mb-4 text-center text-sm font-medium text-green-600">
+                <div className="text-green-600 mb-4 text-center text-sm font-medium">
                     {status}
                 </div>
             )}

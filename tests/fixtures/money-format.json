@@ -1,0 +1,12 @@
+{
+    "_comment": "Shared by tests/Unit/Domain/Shared/MoneyTest.php and resources/js/lib/money.test.ts so the PHP and TypeScript formats cannot drift apart.",
+    "cases": [
+        { "rupees": 0, "formatted": "LKR 0" },
+        { "rupees": 5, "formatted": "LKR 5" },
+        { "rupees": 450, "formatted": "LKR 450" },
+        { "rupees": 7900, "formatted": "LKR 7,900" },
+        { "rupees": 24500, "formatted": "LKR 24,500" },
+        { "rupees": 184300, "formatted": "LKR 184,300" },
+        { "rupees": 1234567, "formatted": "LKR 1,234,567" }
+    ]
+}

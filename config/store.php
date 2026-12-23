@@ -18,6 +18,9 @@ return [
 
     'currency' => 'LKR',
 
+    // Product photographs: the public disk locally, S3-compatible in production.
+    'image_disk' => env('IMAGE_DISK', 'public'),
+
     'country' => 'LK',
 
     // Dates are stored in UTC and shown, and grouped in reports, in this zone.

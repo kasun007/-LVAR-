@@ -7,6 +7,7 @@ use App\Domain\Shared\Money;
 use App\Domain\Shipping\ShippingQuoter;
 use App\Models\District;
 use App\Models\ShippingRate;
+use Illuminate\Database\Eloquent\MassAssignmentException;
 
 it('CHK-3 builds the shipping quoter with standard first, then express', function (): void {
     $district = new District(['name' => 'Colombo', 'province' => 'Western']);
@@ -36,8 +37,6 @@ it('CHK-4 offers card and cash on delivery', function (): void {
     expect(array_keys(config('payments.methods')))->toBe(['card', 'cash_on_delivery']);
 });
 
-it('never makes a price mass assignable', function (): void {
-    $rate = new ShippingRate(['method' => 'standard', 'price_lkr' => 1]);
-
-    expect($rate->price_lkr)->toBeNull();
-});
+it('refuses to mass assign a price', function (): void {
+    new ShippingRate(['method' => 'standard', 'price_lkr' => 1]);
+})->throws(MassAssignmentException::class);

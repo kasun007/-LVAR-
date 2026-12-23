@@ -60,8 +60,12 @@ test-unit: ## Backend unit and architecture tests only
 coverage: ## Backend tests with coverage targets from DESIGN section 9
 	$(EXEC) php artisan test --coverage --min=80
 
+.PHONY: routes
+routes: ## Regenerate the typed route helpers (Wayfinder)
+	$(EXEC) php artisan wayfinder:generate --with-form
+
 .PHONY: test-js
-test-js: ## React tests (Vitest)
+test-js: routes ## React tests (Vitest)
 	$(EXEC) npm run test
 
 .PHONY: stan
@@ -73,7 +77,7 @@ pint: ## PHP style check
 	$(EXEC) vendor/bin/pint --test
 
 .PHONY: types
-types: ## TypeScript, strict
+types: routes ## TypeScript, strict
 	$(EXEC) npm run types
 
 .PHONY: lint

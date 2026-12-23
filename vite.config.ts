@@ -25,6 +25,12 @@ export default defineConfig({
         }),
     ]),
     server: {
+        // Inside Docker the dev server must listen on every interface,
+        // while the browser still reaches it through localhost.
+        host: process.env.VITE_DEV_HOST ?? 'localhost',
+        port: 5173,
+        strictPort: true,
+        hmr: { host: 'localhost' },
         watch: {
             ignored: [
                 '**/.agents/**',

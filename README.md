@@ -47,7 +47,9 @@ The `prod` target in the same Dockerfile builds a slim image with compiled asset
 `make fresh` rebuilds the database and seeds it:
 
 - **Everywhere:** Sri Lanka's 25 districts with their main towns, and delivery rates (standard LKR 450 everywhere, express LKR 950 in Colombo only).
-- **Outside production only:** 24 demonstration products over six categories, three of them sold out, with placeholder photographs, three collections, and a sample customer (`customer@example.com`, password `password`). The seeder refuses to run in production.
+- **Outside production only:** 24 demonstration products over six categories, three of them sold out, three collections with header images, and seven sample customers (`customer@example.com` and `customer.a@example.com` to `customer.f@example.com`, password `password`). The seeder refuses to run in production.
+
+Sample photographs are garment drawings in the style of the reference screens, made by `scripts/placeholders/render.mjs` (Node and resvg, both in the dev image). Where Node is missing, as in the backend CI job, flat colour blocks are used instead. Either way they pass through the real image pipeline, and must be replaced with photography before launch.
 
 Product photographs are checked (JPEG, PNG or WebP, up to 10 MB), turned the right way up, stripped of metadata and saved under a random name. The `queue` service then makes WebP copies at 480, 960, 1600 and 2400px wide.
 

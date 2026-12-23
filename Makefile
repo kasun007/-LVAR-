@@ -45,6 +45,7 @@ logs: ## Follow the logs
 
 .PHONY: fresh
 fresh: ## Rebuild the database from scratch and seed it
+	$(EXEC) rm -rf storage/app/public/products storage/app/public/collections
 	$(EXEC) php artisan migrate:fresh --seed --ansi
 
 # ---------------------------------------------------------------- checks (CLAUDE.md)

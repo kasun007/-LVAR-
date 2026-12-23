@@ -28,5 +28,14 @@ class DatabaseSeeder extends Seeder
             ['email' => 'customer@example.com'],
             ['name' => 'Sample Customer', 'password' => 'password'],
         );
+
+        // More customers for the admin screens (ADM-10), named plainly so
+        // no real person's details appear in sample data.
+        foreach (range('A', 'F') as $letter) {
+            User::query()->firstOrCreate(
+                ['email' => 'customer.'.strtolower($letter).'@example.com'],
+                ['name' => "Sample customer {$letter}", 'password' => 'password'],
+            );
+        }
     }
 }

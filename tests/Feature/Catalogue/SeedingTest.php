@@ -5,11 +5,15 @@ declare(strict_types=1);
 use App\Domain\Catalogue\Enums\ImageView;
 use App\Models\Category;
 use App\Models\City;
+use App\Models\Collection;
 use App\Models\District;
 use App\Models\Product;
 use App\Models\ShippingRate;
+use App\Models\User;
 use Database\Seeders\CatalogueSeeder;
 use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\Support\BlockPlaceholders;
+use Database\Seeders\Support\PlaceholderRenderer;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 
@@ -17,6 +21,8 @@ beforeEach(function (): void {
     Queue::fake();
     Storage::fake('public');
     config(['store.image_disk' => 'public']);
+    // Flat blocks keep these tests fast; the drawings are tested on their own.
+    app()->instance(PlaceholderRenderer::class, new BlockPlaceholders);
 });
 
 it('seeds 24 published products over all six categories', function (): void {
@@ -102,4 +108,24 @@ it('seeds only reference data in production', function (): void {
 
     expect(District::query()->count())->toBe(25)
         ->and(Product::query()->count())->toBe(0);
+});
+
+it('PAGE-2 gives every collection a header image and its products', function (): void {
+    $this->seed(DatabaseSeeder::class);
+
+    $collections = Collection::query()->visible()->withCount('products')->get();
+
+    expect($collections->pluck('name')->all())->toBe(['Linen season', 'The evening edit', 'Everyday essentials']);
+    foreach ($collections as $collection) {
+        expect($collection->products_count)->toBeGreaterThanOrEqual(5);
+        Storage::disk('public')->assertExists((string) $collection->hero_path);
+        expect(getimagesizefromstring(Storage::disk('public')->get((string) $collection->hero_path))[0])->toBe(2400);
+    }
+});
+
+it('seeds sample customers with plainly invented details', function (): void {
+    $this->seed(DatabaseSeeder::class);
+
+    expect(User::query()->count())->toBe(7)
+        ->and(User::query()->pluck('email')->every(fn (string $email): bool => str_ends_with($email, '@example.com')))->toBeTrue();
 });

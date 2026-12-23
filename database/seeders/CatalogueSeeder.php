@@ -14,15 +14,24 @@ use App\Models\Collection;
 use App\Models\Colour;
 use App\Models\Product;
 use App\Models\ProductVariant;
-use Database\Seeders\Support\PlaceholderPhotograph;
+use Database\Seeders\Support\BlockPlaceholders;
+use Database\Seeders\Support\IllustratedPlaceholders;
+use Database\Seeders\Support\PlaceholderRenderer;
+use Database\Seeders\Support\PlaceholderRequest;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use RuntimeException;
 
 /**
  * A demonstration catalogue: 24 products over the six categories, some
- * sold out, each with front, back and detail placeholders per colour.
- * Refuses to run in production, where real products and photographs go.
+ * sold out, each with front, back and detail placeholders per colour, and
+ * three collections with header images. Refuses to run in production,
+ * where real products and photographs go.
+ *
+ * Pictures are garment drawings when Node is available (the dev image),
+ * or flat colour blocks otherwise (tests and CI). Bind a
+ * PlaceholderRenderer to choose.
  */
 class CatalogueSeeder extends Seeder
 {
@@ -36,6 +45,21 @@ class CatalogueSeeder extends Seeder
         'Bone' => '#ece6da',
         'Tobacco' => '#6b4a36',
         'Slate' => '#5d6468',
+    ];
+
+    /** How each category is drawn; a few accessories show their cloth instead. */
+    private const array GARMENTS = [
+        'Dresses' => 'dress',
+        'Tops' => 'top',
+        'Shirts' => 'shirt',
+        'Trousers' => 'trousers',
+        'Skirts' => 'skirt',
+        'Accessories' => 'bag',
+    ];
+
+    private const array GARMENT_OVERRIDES = [
+        'Silk square scarf' => 'cloth',
+        'Leather belt' => 'cloth',
     ];
 
     private const string CARE_WOVEN = 'Machine wash cold on a gentle cycle. Dry flat in the shade. Cool iron on the reverse.';
@@ -75,18 +99,31 @@ class CatalogueSeeder extends Seeder
 
     private const array COLLECTIONS = [
         'Linen season' => [
+            'tone' => '#b9ab94',
+            'ground' => 'sand',
             'story' => 'Linen from European mills, cut loose for heat and humidity. It creases, softens and keeps you cool.',
             'products' => ['Linen column dress', 'Oversized linen shirt', 'Straight linen trousers', 'Linen A-line skirt', 'Drawstring wide-leg trousers'],
         ],
         'The evening edit' => [
+            'tone' => '#4a4039',
+            'ground' => 'charcoal',
             'story' => 'Silk and satin cut on the bias, for warm evenings and late dinners.',
             'products' => ['Bias slip dress', 'Washed silk shirt', 'Bias satin skirt', 'Silk square scarf', 'Soft fold bag'],
         ],
         'Everyday essentials' => [
+            'tone' => '#8d6a55',
+            'ground' => 'beige',
             'story' => 'The pieces worn most: simple shapes in good cloth, made to be repeated.',
             'products' => ['Scoop knit top', 'Ribbed tank', 'Poplin camp shirt', 'Wide pleat trousers', 'Column midi skirt', 'Leather belt'],
         ],
     ];
+
+    /**
+     * Images waiting to be drawn and stored, so they render in one batch.
+     *
+     * @var list<array{product: Product, colour: Colour, view: ImageView, alt: string, request: PlaceholderRequest}>
+     */
+    private array $pendingImages = [];
 
     public function __construct(private readonly StoreProductImage $storeImage) {}
 
@@ -114,7 +151,39 @@ class CatalogueSeeder extends Seeder
             );
         }
 
-        $this->collections();
+        $renderer = $this->renderer();
+        $this->storePendingImages($renderer);
+        $this->collections($renderer);
+    }
+
+    private function renderer(): PlaceholderRenderer
+    {
+        if (app()->bound(PlaceholderRenderer::class)) {
+            return app(PlaceholderRenderer::class);
+        }
+
+        return IllustratedPlaceholders::available() ? new IllustratedPlaceholders : new BlockPlaceholders;
+    }
+
+    private function storePendingImages(PlaceholderRenderer $renderer): void
+    {
+        $paths = $renderer->render(array_map(fn (array $pending): PlaceholderRequest => $pending['request'], $this->pendingImages));
+
+        foreach ($this->pendingImages as $index => $pending) {
+            try {
+                $this->storeImage->handle(
+                    product: $pending['product'],
+                    path: $paths[$index],
+                    view: $pending['view'],
+                    colour: $pending['colour'],
+                    alt: $pending['alt'],
+                );
+            } finally {
+                @unlink($paths[$index]);
+            }
+        }
+
+        $this->pendingImages = [];
     }
 
     /** @return array<string, Category> */
@@ -198,20 +267,16 @@ class CatalogueSeeder extends Seeder
                 $variant->forceFill(['stock' => $this->stockFor($stock, $size)])->save();
             }
 
-            foreach (ImageView::cases() as $view) {
-                $path = PlaceholderPhotograph::make($colour->hex, $view);
+            $garment = self::GARMENT_OVERRIDES[$name] ?? self::GARMENTS[$category->name];
 
-                try {
-                    $this->storeImage->handle(
-                        product: $product,
-                        path: $path,
-                        view: $view,
-                        colour: $colour,
-                        alt: "{$name} in {$colour->name}, {$view->label()} view",
-                    );
-                } finally {
-                    @unlink($path);
-                }
+            foreach (ImageView::cases() as $view) {
+                $this->pendingImages[] = [
+                    'product' => $product,
+                    'colour' => $colour,
+                    'view' => $view,
+                    'alt' => "{$name} in {$colour->name}, {$view->label()} view",
+                    'request' => PlaceholderRequest::product($garment, $view->value, $colour->hex),
+                ];
             }
         }
     }
@@ -227,14 +292,25 @@ class CatalogueSeeder extends Seeder
         };
     }
 
-    private function collections(): void
+    private function collections(PlaceholderRenderer $renderer): void
     {
+        $heroes = $renderer->render(array_values(array_map(
+            fn (array $collection): PlaceholderRequest => PlaceholderRequest::drape($collection['tone'], $collection['ground']),
+            self::COLLECTIONS,
+        )));
+        $disk = Storage::disk((string) config('store.image_disk'));
         $position = 0;
 
         foreach (self::COLLECTIONS as $name => ['story' => $story, 'products' => $names]) {
+            $slug = Str::slug($name);
+            $hero = "collections/{$slug}.jpg";
+            $file = $heroes[$position];
+            $disk->put($hero, (string) file_get_contents($file));
+            @unlink($file);
+
             $collection = Collection::query()->updateOrCreate(
-                ['slug' => Str::slug($name)],
-                ['name' => $name, 'story' => $story, 'position' => $position++, 'is_visible' => true],
+                ['slug' => $slug],
+                ['name' => $name, 'story' => $story, 'hero_path' => $hero, 'position' => $position++, 'is_visible' => true],
             );
 
             $ids = Product::query()->whereIn('name', $names)->pluck('id', 'name');

@@ -23,6 +23,7 @@ setup: ## First run: build, install, migrate and seed
 	$(RUN) composer install
 	$(RUN) npm ci
 	$(RUN) php artisan key:generate --ansi
+	$(RUN) php artisan storage:link --ansi
 	$(DC) up -d
 	$(EXEC) php artisan migrate --seed --ansi
 

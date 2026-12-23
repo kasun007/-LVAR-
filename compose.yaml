@@ -30,6 +30,8 @@ services:
             - '${APP_PORT:-8000}:80'
         volumes:
             - ./public:/var/www/html/public:ro
+            # public/storage links here; nginx serves product images from it.
+            - ./storage/app/public:/var/www/html/storage/app/public:ro
             - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
         depends_on:
             - app
@@ -45,7 +47,8 @@ services:
 
     queue:
         <<: *app
-        command: ['php', 'artisan', 'queue:work', '--tries=3', '--backoff=10']
+        # queue:listen reloads the code for each job, so edits apply at once.
+        command: ['php', 'artisan', 'queue:listen', '--tries=3', '--backoff=10']
 
     scheduler:
         <<: *app

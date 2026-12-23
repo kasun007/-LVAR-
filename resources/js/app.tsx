@@ -1,25 +1,33 @@
 import { createInertiaApp } from '@inertiajs/react';
+
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import { initializeTheme } from '@/hooks/use-appearance';
+import AdminLayout from '@/layouts/admin-layout';
 import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';
+import CheckoutLayout from '@/layouts/checkout-layout';
 import SettingsLayout from '@/layouts/settings/layout';
+import StorefrontLayout from '@/layouts/storefront-layout';
 
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+const storeName = import.meta.env.VITE_APP_NAME || 'Luxury Fashion';
 
 void createInertiaApp({
-    title: (title) => (title ? `${title} - ${appName}` : appName),
+    title: (title) => (title ? `${title} | ${storeName}` : storeName),
+    // The page's folder decides its frame (DESIGN section 2).
     layout: (name) => {
         switch (true) {
-            case name === 'welcome':
-                return null;
+            case name.startsWith('storefront/'):
+                return StorefrontLayout;
+            case name.startsWith('checkout/'):
+                return CheckoutLayout;
+            case name.startsWith('admin/'):
+                return AdminLayout;
             case name.startsWith('auth/'):
                 return AuthLayout;
             case name.startsWith('settings/'):
                 return [AppLayout, SettingsLayout];
             default:
-                return AppLayout;
+                return StorefrontLayout;
         }
     },
     strictMode: true,
@@ -32,9 +40,6 @@ void createInertiaApp({
         );
     },
     progress: {
-        color: '#4B5563',
+        color: 'var(--color-black)',
     },
 });
-
-// This will set light / dark mode on load...
-initializeTheme();

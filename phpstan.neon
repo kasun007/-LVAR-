@@ -3,11 +3,12 @@ includes:
     - vendor/nesbot/carbon/extension.neon
 
 parameters:
+    level: 8
     paths:
         - app/
         - bootstrap/app.php
         - config/
         - database/
         - routes/
-
-    level: 7
+    checkMissingCallableSignature: true
+    treatPhpDocTypesAsCertain: false

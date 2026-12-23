@@ -39,12 +39,12 @@ class CatalogueSeeder extends Seeder
 
     private const array COLOURS = [
         'Black' => '#2b2927',
-        'Ecru' => '#d6cab6',
-        'Clay' => '#8d6a55',
-        'Olive' => '#6a6751',
-        'Bone' => '#ece6da',
-        'Tobacco' => '#6b4a36',
-        'Slate' => '#5d6468',
+        'Cream' => '#ece6da',
+        'White' => '#f6f4ef',
+        'Navy' => '#2f3a4c',
+        'Rust' => '#9a5a3c',
+        'Khaki' => '#a39672',
+        'Sage' => '#8a9279',
     ];
 
     /** How each category is drawn; a few accessories show their cloth instead. */
@@ -58,8 +58,8 @@ class CatalogueSeeder extends Seeder
     ];
 
     private const array GARMENT_OVERRIDES = [
-        'Silk square scarf' => 'cloth',
-        'Leather belt' => 'cloth',
+        'Handloom cotton scarf' => 'cloth',
+        'Woven leather belt' => 'cloth',
     ];
 
     private const string CARE_WOVEN = 'Machine wash cold on a gentle cycle. Dry flat in the shade. Cool iron on the reverse.';
@@ -71,50 +71,50 @@ class CatalogueSeeder extends Seeder
      * stock: 'in' | 'sold-out' | list of sizes that have sold out | 'low'
      */
     private const array PRODUCTS = [
-        ['Bias slip dress', 'Dresses', 24_500, 'new', true, ['Tobacco', 'Black', 'Bone'], '100% washed silk', 'Cut on the bias so the silk falls close without clinging. Fine straps and a low back.', 'in'],
-        ['Linen column dress', 'Dresses', 27_900, null, true, ['Slate', 'Ecru'], '100% European linen', 'A straight column with a square neck, made from a heavy linen that softens with each wash.', 'low'],
-        ['Wrap midi dress', 'Dresses', 31_500, 'bestseller', false, ['Black', 'Clay'], '70% viscose, 30% linen', 'A true wrap with a deep hem and long ties, so it can be worn close or easy.', 'in'],
-        ['Pleated shirt dress', 'Dresses', 26_500, null, false, ['Olive', 'Bone'], '100% cotton poplin', 'A shirt collar over a fine knife-pleated skirt. Pockets in the side seams.', 'sold-out'],
-        ['Scoop knit top', 'Tops', 7_900, 'new', false, ['Clay', 'Black', 'Bone'], '60% cotton, 40% modal', 'A close, fine-rib knit with a low scoop neck. Sits at the hip.', 'in'],
-        ['Ribbed tank', 'Tops', 5_900, 'bestseller', false, ['Bone', 'Black'], '95% organic cotton, 5% elastane', 'A wide-rib tank with a high neck and a clean, turned hem.', 'in'],
-        ['Draped jersey top', 'Tops', 9_500, null, false, ['Slate'], '100% Tencel jersey', 'Soft jersey gathered at one shoulder and falling in a loose drape.', 'low'],
-        ['Cropped boat-neck top', 'Tops', 8_900, null, false, ['Ecru', 'Tobacco'], '100% cotton interlock', 'A wide boat neck and a cropped, boxy body with dropped shoulders.', ['XS', 'S']],
-        ['Poplin camp shirt', 'Shirts', 14_900, null, false, ['Bone', 'Slate'], '100% cotton poplin', 'An open camp collar, short sleeves and a straight hem to wear untucked.', 'in'],
-        ['Washed silk shirt', 'Shirts', 22_900, 'new', true, ['Olive', 'Black'], '100% sand-washed silk', 'A relaxed shirt in a matte, sand-washed silk with mother-of-pearl buttons.', 'in'],
-        ['Oversized linen shirt', 'Shirts', 16_900, 'bestseller', false, ['Ecru', 'Clay'], '100% European linen', 'Cut long and wide through the body, with a single chest pocket.', 'in'],
-        ['Fitted cotton shirt', 'Shirts', 13_500, null, false, ['Bone'], '100% cotton oxford', 'A close fit with darts at the back and a narrow collar.', 'sold-out'],
-        ['Wide pleat trousers', 'Trousers', 18_900, 'bestseller', true, ['Black', 'Olive', 'Ecru'], '64% polyester, 34% viscose, 2% elastane', 'High-rise trousers with two deep front pleats and a full, straight leg.', ['XS']],
-        ['Straight linen trousers', 'Trousers', 17_500, null, false, ['Ecru', 'Slate'], '100% European linen', 'A mid-rise, straight leg with a flat front and a half-elastic back.', 'in'],
-        ['Tapered wool trousers', 'Trousers', 21_500, 'new', false, ['Black'], '98% wool, 2% elastane', 'A light tropical wool, tapered to the ankle with a pressed crease.', 'low'],
-        ['Drawstring wide-leg trousers', 'Trousers', 15_900, null, false, ['Clay', 'Bone'], '55% linen, 45% cotton', 'An easy wide leg with a drawstring waist and deep pockets.', 'in'],
-        ['Column midi skirt', 'Skirts', 16_500, null, false, ['Olive', 'Clay'], '100% cotton twill', 'A straight midi with a back slit and a narrow waistband.', 'in'],
-        ['Bias satin skirt', 'Skirts', 18_500, 'new', true, ['Tobacco', 'Black'], '100% viscose satin', 'A bias-cut slip skirt that moves with you. Elastic at the back of the waist.', 'in'],
-        ['Pleated maxi skirt', 'Skirts', 19_900, null, false, ['Slate'], '100% recycled polyester', 'Fine sunray pleats to the ankle, with a soft, wide waistband.', ['XL']],
-        ['Linen A-line skirt', 'Skirts', 14_500, null, false, ['Ecru'], '100% European linen', 'A gentle A-line to the knee with side pockets and a hidden zip.', 'low'],
-        ['Soft fold bag', 'Accessories', 21_500, 'bestseller', true, ['Black', 'Tobacco'], 'Full-grain leather', 'A slouched shoulder bag in soft leather that folds over to close.', 'in'],
-        ['Silk square scarf', 'Accessories', 8_500, null, false, ['Bone', 'Clay'], '100% silk twill', 'A 90cm square with hand-rolled edges.', 'in'],
-        ['Leather belt', 'Accessories', 6_900, null, false, ['Black', 'Tobacco'], 'Vegetable-tanned leather', 'A narrow belt with a plain brass buckle.', 'in'],
-        ['Woven tote', 'Accessories', 12_500, 'new', false, ['Ecru'], 'Hand-woven palm leaf with cotton lining', 'A roomy tote woven by hand, with leather handles.', 'sold-out'],
+        ['Linen shift dress', 'Dresses', 8_900, 'new', true, ['Sage', 'Cream', 'Black'], '100% linen', 'A straight shift that skims the body, with a round neck and side pockets. Falls just below the knee.', 'in'],
+        ['Linen shirt dress', 'Dresses', 9_900, 'bestseller', true, ['Cream', 'Navy'], '100% linen', 'A long shirt dress with a soft collar, a tie belt and buttons to the hem.', 'low'],
+        ['Swing midi dress', 'Dresses', 9_500, null, false, ['Rust', 'Black'], '55% linen, 45% viscose', 'Sleeveless, with a fitted bodice and a full skirt that moves as you walk.', 'in'],
+        ['Wrap work dress', 'Dresses', 11_900, null, false, ['Navy', 'Black'], '100% viscose crepe', 'A true wrap in a weighty crepe that resists creases, with sleeves to the elbow.', 'sold-out'],
+        ['Sleeveless linen top', 'Tops', 4_900, 'new', false, ['Cream', 'Black', 'Rust'], '100% linen', 'A button-front top with a small collar and a straight hem. Cool through the afternoon heat.', 'in'],
+        ['V-neck linen top', 'Tops', 5_500, 'bestseller', false, ['Sage', 'Cream'], '100% linen', 'A loose V-neck with dropped shoulders and short sleeves.', 'in'],
+        ['Ribbed cotton tank', 'Tops', 3_900, null, false, ['Black', 'Cream'], '95% cotton, 5% elastane', 'A close-ribbed tank with a high neck, made for layering.', 'low'],
+        ['Cropped boxy tee', 'Tops', 3_500, null, false, ['Khaki', 'Cream'], '100% cotton jersey', 'A heavy cotton tee, cropped and boxy, with dropped shoulders.', ['XS', 'S']],
+        ['Oversized linen shirt', 'Shirts', 7_900, 'bestseller', true, ['Cream', 'Navy'], '100% linen', 'Cut long and wide, with one chest pocket and a curved hem.', 'in'],
+        ['Classic white shirt', 'Shirts', 6_900, 'new', false, ['White'], '100% cotton poplin', 'A crisp poplin shirt with a narrow collar and a pleat at the back. Tucks in or wears open.', 'in'],
+        ['Striped camp shirt', 'Shirts', 6_500, null, false, ['Navy', 'Rust'], '100% cotton seersucker', 'A short-sleeved shirt with an open collar, in a fine stripe that stands away from the skin.', 'in'],
+        ['Utility linen shirt', 'Shirts', 8_500, null, false, ['Khaki'], '100% linen', 'Two buttoned chest pockets, a belted waist and sleeves that roll and fasten.', 'sold-out'],
+        ['Drawcord wide-leg trousers', 'Trousers', 8_900, 'bestseller', true, ['Cream', 'Black', 'Khaki'], '100% linen', 'A high-rise wide leg with a drawcord waist and deep side pockets.', ['XS']],
+        ['Tailored work trousers', 'Trousers', 9_900, 'new', false, ['Black', 'Navy'], '64% polyester, 34% viscose, 2% elastane', 'A pressed straight leg with a flat front and belt loops, made to last a full working day.', 'low'],
+        ['Linen culottes', 'Trousers', 7_500, null, false, ['Sage', 'Rust'], '100% linen', 'Cropped above the ankle, with a wide leg and an elastic back waist.', 'in'],
+        ['Cotton cargo trousers', 'Trousers', 8_500, null, false, ['Khaki', 'Black'], '100% cotton twill', 'Relaxed cargos with flap pockets and hems that tie to adjust.', 'in'],
+        ['Linen midi skirt', 'Skirts', 6_900, null, false, ['Cream', 'Sage'], '100% linen', 'An A-line midi with a flat waistband and a hidden side zip.', 'in'],
+        ['Satin slip skirt', 'Skirts', 7_500, 'new', true, ['Rust', 'Black'], '100% viscose satin', 'Cut on the bias so it moves with you. Elastic at the back of the waist.', 'in'],
+        ['Pencil work skirt', 'Skirts', 6_500, null, false, ['Navy', 'Black'], '96% polyester, 4% elastane crepe', 'A knee-length pencil skirt with a back slit and a full lining.', ['XL']],
+        ['Tiered maxi skirt', 'Skirts', 7_900, null, false, ['Rust'], '100% cotton voile', 'Three soft tiers to the ankle in a light, airy voile.', 'low'],
+        ['Woven straw bag', 'Accessories', 6_500, 'bestseller', true, ['Cream'], 'Hand-woven straw with leather handles', 'A roomy bag woven by hand, big enough for a day out.', 'in'],
+        ['Leather shoulder bag', 'Accessories', 12_900, null, false, ['Black', 'Rust'], 'Full-grain leather', 'A soft, slouched shoulder bag that folds over to close.', 'in'],
+        ['Handloom cotton scarf', 'Accessories', 3_900, null, false, ['Cream', 'Sage'], '100% handloom cotton', 'A long scarf woven on a hand loom in Sri Lanka, with fringed ends.', 'in'],
+        ['Woven leather belt', 'Accessories', 3_500, 'new', false, ['Black'], 'Plaited leather', 'A plaited leather belt that fastens at any point along its length.', 'sold-out'],
     ];
 
     private const array COLLECTIONS = [
-        'Linen season' => [
-            'tone' => '#b9ab94',
+        'The linen edit' => [
+            'tone' => '#c9bea8',
             'ground' => 'sand',
-            'story' => 'Linen from European mills, cut loose for heat and humidity. It creases, softens and keeps you cool.',
-            'products' => ['Linen column dress', 'Oversized linen shirt', 'Straight linen trousers', 'Linen A-line skirt', 'Drawstring wide-leg trousers'],
+            'story' => 'Linen for heat and humidity: cut loose, washed soft, and better with every wear.',
+            'products' => ['Linen shift dress', 'Linen shirt dress', 'Sleeveless linen top', 'V-neck linen top', 'Oversized linen shirt', 'Drawcord wide-leg trousers', 'Linen culottes', 'Linen midi skirt'],
         ],
-        'The evening edit' => [
-            'tone' => '#4a4039',
+        'Office hours' => [
+            'tone' => '#2f3a4c',
             'ground' => 'charcoal',
-            'story' => 'Silk and satin cut on the bias, for warm evenings and late dinners.',
-            'products' => ['Bias slip dress', 'Washed silk shirt', 'Bias satin skirt', 'Silk square scarf', 'Soft fold bag'],
+            'story' => 'Pieces that hold their shape from the morning meeting to the evening drive home.',
+            'products' => ['Wrap work dress', 'Classic white shirt', 'Tailored work trousers', 'Pencil work skirt', 'Leather shoulder bag', 'Woven leather belt'],
         ],
-        'Everyday essentials' => [
-            'tone' => '#8d6a55',
+        'Coast weekend' => [
+            'tone' => '#9a5a3c',
             'ground' => 'beige',
-            'story' => 'The pieces worn most: simple shapes in good cloth, made to be repeated.',
-            'products' => ['Scoop knit top', 'Ribbed tank', 'Poplin camp shirt', 'Wide pleat trousers', 'Column midi skirt', 'Leather belt'],
+            'story' => 'Light cloth and easy shapes for a few days by the sea.',
+            'products' => ['Swing midi dress', 'Satin slip skirt', 'Tiered maxi skirt', 'Striped camp shirt', 'Woven straw bag', 'Handloom cotton scarf'],
         ],
     ];
 

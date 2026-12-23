@@ -61,8 +61,8 @@ it('PDP-1 gives every colour of every product a front, back and detail image', f
 it('ADM-4 seeds accessories in One size and clothing in XS to XL', function (): void {
     $this->seed(DatabaseSeeder::class);
 
-    $bag = Product::query()->where('slug', 'soft-fold-bag')->with('variants')->firstOrFail();
-    $dress = Product::query()->where('slug', 'bias-slip-dress')->with('variants')->firstOrFail();
+    $bag = Product::query()->where('slug', 'woven-straw-bag')->with('variants')->firstOrFail();
+    $dress = Product::query()->where('slug', 'linen-shift-dress')->with('variants')->firstOrFail();
 
     expect($bag->variants->pluck('size.value')->unique()->values()->all())->toBe(['One size'])
         ->and($dress->variants->pluck('size.value')->unique()->values()->all())->toBe(['XS', 'S', 'M', 'L', 'XL']);
@@ -115,7 +115,7 @@ it('PAGE-2 gives every collection a header image and its products', function ():
 
     $collections = Collection::query()->visible()->withCount('products')->get();
 
-    expect($collections->pluck('name')->all())->toBe(['Linen season', 'The evening edit', 'Everyday essentials']);
+    expect($collections->pluck('name')->all())->toBe(['The linen edit', 'Office hours', 'Coast weekend']);
     foreach ($collections as $collection) {
         expect($collection->products_count)->toBeGreaterThanOrEqual(5);
         Storage::disk('public')->assertExists((string) $collection->hero_path);

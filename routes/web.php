@@ -2,11 +2,13 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Storefront\BagController;
 use App\Http\Controllers\Storefront\CollectionController;
 use App\Http\Controllers\Storefront\HomeController;
 use App\Http\Controllers\Storefront\ProductIndexController;
 use App\Http\Controllers\Storefront\ProductShowController;
 use App\Http\Controllers\Storefront\SearchController;
+use App\Http\Controllers\Storefront\WishlistController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -28,8 +30,14 @@ Route::get('/search', SearchController::class)->middleware('throttle:60,1')->nam
 Route::get('/collections', [CollectionController::class, 'index'])->name('collections.index');
 Route::get('/collections/{slug}', [CollectionController::class, 'show'])->name('collections.show');
 
-// Phase 5: wishlist.
-Route::inertia('/wishlist', 'storefront/pending', $pending('Wishlist'))->name('wishlist.index');
+Route::get('/bag', [BagController::class, 'show'])->name('bag.show');
+Route::post('/bag/items', [BagController::class, 'store'])->name('bag.items.store');
+Route::patch('/bag/items/{item}', [BagController::class, 'update'])->whereNumber('item')->name('bag.items.update');
+Route::delete('/bag/items/{item}', [BagController::class, 'destroy'])->whereNumber('item')->name('bag.items.destroy');
+
+Route::get('/wishlist', [WishlistController::class, 'index'])->name('wishlist.index');
+Route::put('/wishlist/{product}', [WishlistController::class, 'update'])->whereNumber('product')->name('wishlist.update');
+Route::delete('/wishlist/{product}', [WishlistController::class, 'destroy'])->whereNumber('product')->name('wishlist.destroy');
 
 // Phase 7: account.
 Route::inertia('/account', 'storefront/pending', $pending('My account'))

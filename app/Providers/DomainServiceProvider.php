@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Domain\Bag\Data\Shopper;
 use App\Domain\Catalogue\Actions\StoreProductImage;
 use App\Domain\Payments\Gateways\PayHere\PayHereSignature;
 use App\Domain\Shipping\Methods\ExpressDelivery;
 use App\Domain\Shipping\Methods\StandardDelivery;
 use App\Domain\Shipping\ShippingQuoter;
+use App\Http\Middleware\IdentifyShopper;
 use Illuminate\Contracts\Filesystem\Filesystem;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\ServiceProvider;
 
@@ -26,6 +29,18 @@ class DomainServiceProvider extends ServiceProvider
             new StandardDelivery,
             new ExpressDelivery,
         ]));
+
+        // The shopper behind this request: their account, or the guest
+        // token IdentifyShopper put on the request.
+        $this->app->scoped(Shopper::class, function ($app): Shopper {
+            /** @var Request $request */
+            $request = $app->make(Request::class);
+            $token = $request->attributes->get(IdentifyShopper::ATTRIBUTE);
+            $token = is_string($token) ? $token : null;
+            $userId = $request->user()?->getAuthIdentifier();
+
+            return is_int($userId) ? Shopper::user($userId, $token) : Shopper::guest((string) $token);
+        });
 
         // Product photographs go to the disk named in config/store.php.
         $this->app->when(StoreProductImage::class)

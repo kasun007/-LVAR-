@@ -2,7 +2,10 @@
 
 declare(strict_types=1);
 
+use App\Domain\Bag\Exceptions\InsufficientStock;
+use App\Domain\Bag\Exceptions\ProductUnavailable;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\IdentifyShopper;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -19,6 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->encryptCookies(except: ['sidebar_state']);
 
         $middleware->web(append: [
+            IdentifyShopper::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);
@@ -27,4 +31,16 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        // Named domain errors become a plain message for the shopper
+        // (DESIGN section 8), shown on the page they came from.
+        $exceptions->render(function (InsufficientStock|ProductUnavailable $exception, Request $request) {
+            if ($request->expectsJson()) {
+                return response()->json(['message' => $exception->getMessage()], 422);
+            }
+
+            Inertia\Inertia::flash('toast', ['type' => 'error', 'message' => $exception->getMessage()]);
+
+            return back();
+        });
     })->create();

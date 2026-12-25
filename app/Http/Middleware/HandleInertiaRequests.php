@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Domain\Bag\Data\Shopper;
+use App\Domain\Bag\Queries\BagContentsQuery;
 use App\Domain\Settings\SiteSettings;
+use App\Domain\Wishlist\Queries\WishlistQuery;
+use App\Http\Resources\BagResource;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -45,15 +49,30 @@ class HandleInertiaRequests extends Middleware
                 'name' => config('store.name'),
             ],
             'announcement' => app(SiteSettings::class)->announcement(),
-            // Phase 5 replaces this with the shopper's bag.
-            'bag' => [
-                'count' => 0,
-            ],
+            // The bag is the same on every page (NAV-3, BAG-3). Guests
+            // without a token yet (such as error pages) get an empty one.
+            'bag' => fn (): array => $this->bag($request),
+            'wishlist' => fn (): array => $this->hasShopper($request) ? app(WishlistQuery::class)->productIds(app(Shopper::class)) : [],
             'auth' => [
                 // Only what the interface needs; never the whole model.
                 'user' => $request->user()?->only(['id', 'name', 'email']),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
+    }
+
+    /** @return array<string, mixed> */
+    private function bag(Request $request): array
+    {
+        $contents = $this->hasShopper($request)
+            ? app(BagContentsQuery::class)->handle(app(Shopper::class))
+            : \App\Domain\Bag\Data\BagContents::empty();
+
+        return (new BagResource($contents))->resolve($request);
+    }
+
+    private function hasShopper(Request $request): bool
+    {
+        return $request->user() !== null || is_string($request->attributes->get(IdentifyShopper::ATTRIBUTE));
     }
 }

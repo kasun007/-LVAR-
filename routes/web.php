@@ -3,12 +3,15 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Storefront\BagController;
+use App\Http\Controllers\Storefront\CheckoutController;
 use App\Http\Controllers\Storefront\CollectionController;
 use App\Http\Controllers\Storefront\HomeController;
+use App\Http\Controllers\Storefront\OrderConfirmationController;
 use App\Http\Controllers\Storefront\ProductIndexController;
 use App\Http\Controllers\Storefront\ProductShowController;
 use App\Http\Controllers\Storefront\SearchController;
 use App\Http\Controllers\Storefront\WishlistController;
+use App\Http\Controllers\Webhooks\PayHereController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -34,6 +37,14 @@ Route::get('/bag', [BagController::class, 'show'])->name('bag.show');
 Route::post('/bag/items', [BagController::class, 'store'])->name('bag.items.store');
 Route::patch('/bag/items/{item}', [BagController::class, 'update'])->whereNumber('item')->name('bag.items.update');
 Route::delete('/bag/items/{item}', [BagController::class, 'destroy'])->whereNumber('item')->name('bag.items.destroy');
+
+Route::get('/checkout', [CheckoutController::class, 'show'])->name('checkout.show');
+Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:10,1')->name('checkout.store');
+
+Route::get('/orders/{number}/{token}', [OrderConfirmationController::class, 'show'])->name('orders.confirmation');
+Route::post('/orders/{number}/{token}/retry', [OrderConfirmationController::class, 'retry'])->name('orders.retry');
+
+Route::post('/webhooks/payhere', PayHereController::class)->name('payhere.notify');
 
 Route::get('/wishlist', [WishlistController::class, 'index'])->name('wishlist.index');
 Route::put('/wishlist/{product}', [WishlistController::class, 'update'])->whereNumber('product')->name('wishlist.update');

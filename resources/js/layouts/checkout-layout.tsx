@@ -24,15 +24,16 @@ export default function CheckoutLayout({
                 <div className="mx-auto grid h-header max-w-container grid-cols-[1fr_auto_1fr] items-center px-s4 md:px-s6">
                     <div>
                         <Link
-                            href={backHref ?? home.url()}
+                            href={backHref ?? '/bag'}
                             className="inline-block py-s3 text-ui link-underline"
                         >
-                            Return to bag
+                            <span className="max-md:hidden">Return to bag</span>
+                            <span className="md:hidden">Back to bag</span>
                         </Link>
                     </div>
                     <Link
                         href={home.url()}
-                        className="font-serif text-[23px] leading-none whitespace-nowrap md:text-[26px]"
+                        className="font-serif text-[20px] leading-none whitespace-nowrap md:text-[26px]"
                     >
                         {props.store.name}
                     </Link>

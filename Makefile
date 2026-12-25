@@ -90,6 +90,15 @@ lint: ## Lint the frontend
 build: ## Production asset build
 	$(EXEC) npm run build
 
+.PHONY: journeys
+journeys: ## Browser journeys with accessibility checks (reseeds the database)
+	$(MAKE) fresh
+	$(EXEC) bash -c 'until [ "$$(php artisan tinker --execute="echo DB::table(\"jobs\")->count();")" = "0" ]; do sleep 1; done'
+	docker run --rm --network host -v "$(CURDIR):/app" -w /app/tests/Browser \
+		-e PAYHERE_MERCHANT_SECRET="$$(grep ^PAYHERE_MERCHANT_SECRET= .env | cut -d= -f2-)" \
+		mcr.microsoft.com/playwright:v1.66.1-noble \
+		bash -c 'npm install --silent --no-audit --no-fund && npx playwright test'
+
 .PHONY: check
 check: test test-js stan pint types lint build ## Every check in CLAUDE.md
 

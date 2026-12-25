@@ -42,3 +42,6 @@ yarn-error.log
 /boost.json
 /opencode.json
 /opencode.jsonc
+/tests/Browser/node_modules
+/tests/Browser/test-results
+/tests/Browser/package-lock.json

@@ -1,0 +1,9 @@
+{
+    "private": true,
+    "description": "Browser journeys (DESIGN section 9). Run with `make journeys`.",
+    "type": "module",
+    "devDependencies": {
+        "@axe-core/playwright": "^4.10.0",
+        "@playwright/test": "1.66.1"
+    }
+}

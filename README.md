@@ -53,6 +53,29 @@ Sample photographs are free [Unsplash](https://unsplash.com/license) images in `
 
 Product photographs are checked (JPEG, PNG or WebP, up to 10 MB), turned the right way up, stripped of metadata and saved under a random name. The `queue` service then makes WebP copies at 480, 960, 1600 and 2400px wide.
 
+## Try it
+
+After `make setup` (or `make fresh`), open <http://localhost:8000>.
+
+| Who      | Sign in                                                 | Password   |
+| -------- | ------------------------------------------------------- | ---------- |
+| Customer | `customer@example.com`                                  | `password` |
+| Admin    | `admin@example.com`, then <http://localhost:8000/admin> | `password` |
+
+The admin area needs two-factor sign-in. Locally, `.env` can set `STORE_ADMIN_TWO_FACTOR=false` to skip it; never in production. Create real admins with `php artisan store:make-admin you@example.com`.
+
+Emails, such as order confirmations, appear in Mailpit at <http://localhost:8025>.
+
+To try a card payment, set sandbox `PAYHERE_MERCHANT_ID` and `PAYHERE_MERCHANT_SECRET` in `.env`. PayHere cannot reach `localhost`, so use a tunnel for its notifications; the journeys use a signed sample message instead.
+
+## What it does
+
+- **Storefront:** home with a campaign image, Clothing and New Arrivals with filters and sort in the address, product pages with zoom and a size guide, live search, quick view, collections, wishlist.
+- **Bag and checkout:** a bag kept for 60 days for guests and merged on sign-in, single-page checkout with all 25 districts, standard and express delivery, cash on delivery or card through PayHere's hosted page, confirmation page and email.
+- **Accounts:** profile and order history; customers see only their own orders.
+- **Admin:** overview, products with images and stock by colour and size, categories, collections, inventory, orders with status changes, customers, sales reports, messages and settings.
+- **Content:** About, FAQ, Shipping and Returns, and a contact form.
+
 ## Checks
 
 Every check from `CLAUDE.md` runs inside the container:
@@ -67,10 +90,11 @@ make types      # TypeScript, strict
 make lint       # oxlint
 make build      # production assets
 make coverage   # Pest with coverage, at least 80% overall
+make journeys   # the five browser journeys with axe checks (reseeds the database)
 make fix        # apply PHP and frontend formatting
 ```
 
-CI (`.github/workflows/ci.yml`) runs the same checks on every push.
+CI (`.github/workflows/ci.yml`) runs the same checks on every push. Journeys run with `make journeys` before merging, as DESIGN section 9 asks.
 
 ## Layout
 

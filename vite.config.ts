@@ -46,6 +46,8 @@ export default defineConfig({
         ignorePatterns: [
             'design-reference/**',
             'docs/**',
+            'tests/Browser/node_modules/**',
+            'tests/Browser/test-results/**',
             'vendor/**',
             'node_modules/**',
             'public/**',
@@ -71,6 +73,8 @@ export default defineConfig({
         ignorePatterns: [
             'design-reference/**',
             'docs/**',
+            'tests/Browser/node_modules/**',
+            'tests/Browser/test-results/**',
             '.github/**',
             'composer.json',
             'resources/js/components/ui/*',

@@ -2,24 +2,31 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Storefront\CollectionController;
+use App\Http\Controllers\Storefront\HomeController;
+use App\Http\Controllers\Storefront\ProductIndexController;
+use App\Http\Controllers\Storefront\ProductShowController;
+use App\Http\Controllers\Storefront\SearchController;
 use Illuminate\Support\Facades\Route;
 
 /*
 | Storefront (DESIGN section 6).
 |
-| Phase 0 registers every address the navigation and footer link to, so
-| each link works on every page (NAV-1). Until its phase replaces it, a
-| route renders `storefront/pending` with the page's title.
+| Routes still rendering `storefront/pending` are built in later phases;
+| each exists now so every navigation link works (NAV-1).
 */
 
 $pending = static fn (string $title): array => ['title' => $title];
 
-Route::inertia('/', 'storefront/pending', $pending('The art of everyday elegance'))->name('home');
+Route::get('/', HomeController::class)->name('home');
 
-// Phase 4: catalogue.
-Route::inertia('/clothing', 'storefront/pending', $pending('Clothing'))->name('products.index');
-Route::inertia('/new-arrivals', 'storefront/pending', $pending('New arrivals'))->name('products.new-arrivals');
-Route::inertia('/collections', 'storefront/pending', $pending('Collections'))->name('collections.index');
+Route::get('/clothing', ProductIndexController::class)->name('products.index');
+Route::get('/new-arrivals', ProductIndexController::class)->name('products.new-arrivals');
+Route::get('/products/{slug}', ProductShowController::class)->name('products.show');
+Route::get('/search', SearchController::class)->middleware('throttle:60,1')->name('search');
+
+Route::get('/collections', [CollectionController::class, 'index'])->name('collections.index');
+Route::get('/collections/{slug}', [CollectionController::class, 'show'])->name('collections.show');
 
 // Phase 5: wishlist.
 Route::inertia('/wishlist', 'storefront/pending', $pending('Wishlist'))->name('wishlist.index');

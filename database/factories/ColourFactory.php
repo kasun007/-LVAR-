@@ -14,7 +14,8 @@ class ColourFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => Str::title(fake()->unique()->safeColorName()).' '.fake()->unique()->numberBetween(1, 99_999),
+            // safeColorName() has only a few names, so a number keeps each unique.
+            'name' => Str::title(fake()->safeColorName()).' '.fake()->unique()->numberBetween(1, 999_999),
             'hex' => fake()->hexColor(),
         ];
     }

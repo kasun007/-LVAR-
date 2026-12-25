@@ -18,6 +18,20 @@ return [
 
     'currency' => 'LKR',
 
+    // Shown on the contact page (PAGE-4). Placeholders until the client
+    // confirms them (REQUIREMENTS section 10).
+    'business' => [
+        'address' => env('STORE_ADDRESS', '12 Flower Road, Colombo 07'),
+        'phone' => env('STORE_PHONE', '011 234 5678'),
+        'email' => env('STORE_EMAIL', 'hello@luxuryfashion.lk'),
+        'hours' => env('STORE_HOURS', 'Monday to Saturday, 9am to 6pm'),
+        'placeholder' => (bool) env('STORE_BUSINESS_PLACEHOLDER', true),
+    ],
+
+    // The admin area needs two-factor sign-in (DESIGN section 7). Turn this
+    // off only on a local machine, to try the admin area quickly.
+    'admin_two_factor' => (bool) env('STORE_ADMIN_TWO_FACTOR', true),
+
     // Where alerts about payments that need a person go (DESIGN section 5).
     'admin_email' => env('STORE_ADMIN_EMAIL', 'admin@example.com'),
 

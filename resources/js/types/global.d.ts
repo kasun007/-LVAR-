@@ -15,6 +15,7 @@ declare module '@inertiajs/core' {
             announcement: Announcement | null;
             bag: Bag;
             wishlist: number[];
+            status: string | null;
             auth: Auth;
             sidebarOpen: boolean;
             [key: string]: unknown;

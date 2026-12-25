@@ -123,9 +123,10 @@ it('PAGE-2 gives every collection a header image and its products', function ():
     }
 });
 
-it('seeds sample customers with plainly invented details', function (): void {
+it('seeds sample customers and a local admin with plainly invented details', function (): void {
     $this->seed(DatabaseSeeder::class);
 
-    expect(User::query()->count())->toBe(7)
+    expect(User::query()->where('role', 'customer')->count())->toBe(7)
+        ->and(User::query()->where('role', 'admin')->pluck('email')->all())->toBe(['admin@example.com'])
         ->and(User::query()->pluck('email')->every(fn (string $email): bool => str_ends_with($email, '@example.com')))->toBeTrue();
 });

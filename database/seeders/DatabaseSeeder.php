@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             DistrictSeeder::class,
             ShippingRateSeeder::class,
+            PageSeeder::class,
         ]);
 
         if (app()->isProduction()) {
@@ -37,5 +38,13 @@ class DatabaseSeeder extends Seeder
                 ['name' => "Sample customer {$letter}", 'password' => 'password'],
             );
         }
+
+        // A local admin. In production, use php artisan store:make-admin.
+        User::query()->firstOrCreate(
+            ['email' => 'admin@example.com'],
+            ['name' => 'Store admin', 'password' => 'password'],
+        )->forceFill(['role' => \App\Domain\Accounts\Enums\UserRole::Admin])->save();
+
+        $this->call(SampleOrderSeeder::class);
     }
 }

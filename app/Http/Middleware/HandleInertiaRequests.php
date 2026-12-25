@@ -57,6 +57,8 @@ class HandleInertiaRequests extends Middleware
                 // Only what the interface needs; never the whole model.
                 'user' => $request->user()?->only(['id', 'name', 'email']),
             ],
+            // A one-line confirmation after an admin or account save.
+            'status' => fn (): ?string => is_string($status = $request->session()->get('status')) ? $status : null,
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

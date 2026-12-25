@@ -3,7 +3,10 @@
 declare(strict_types=1);
 
 use App\Models\User;
+use Database\Seeders\PageSeeder;
 use Inertia\Testing\AssertableInertia as Assert;
+
+beforeEach(fn () => $this->seed(PageSeeder::class));
 
 dataset('storefront pages', [
     'home' => ['home'],

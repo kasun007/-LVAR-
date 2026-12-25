@@ -15,6 +15,8 @@ type SiteHeaderProps = {
     onSearch: () => void;
     onBag: () => void;
     onMenu: () => void;
+    /** Transparent, with light text, over the home campaign image. */
+    overlay?: boolean;
 };
 
 function NavLinks({
@@ -62,9 +64,18 @@ export function SiteHeader({
     onSearch,
     onBag,
     onMenu,
+    overlay = false,
 }: SiteHeaderProps) {
     return (
-        <header className="sticky top-0 z-30 border-b border-hairline bg-off-white text-charcoal">
+        <header
+            data-overlay={overlay || undefined}
+            className={cn(
+                'sticky top-0 z-30 border-b transition-colors duration-300',
+                overlay
+                    ? 'border-transparent bg-transparent text-on-dark [&_:focus-visible]:outline-on-dark'
+                    : 'border-hairline bg-off-white text-charcoal',
+            )}
+        >
             <div className="mx-auto grid h-[60px] max-w-container grid-cols-[1fr_auto_1fr] items-center gap-s2 px-[6px] md:h-header md:gap-s5 md:px-[28px]">
                 <div className="flex min-w-0 items-center gap-s5">
                     <IconButton

@@ -1,4 +1,5 @@
 import { usePage } from '@inertiajs/react';
+import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 
 import { BagDrawer } from '@/components/bag/bag-drawer';
@@ -12,8 +13,9 @@ import { DrawerProvider, useDrawers } from '@/hooks/use-drawers';
 import { account } from '@/routes';
 
 function StorefrontFrame({ children }: { children: ReactNode }) {
-    const { props, url } = usePage();
+    const { props, url, component } = usePage();
     const drawers = useDrawers();
+    const overHero = useOverHero(component === 'storefront/home');
 
     return (
         <div className="flex min-h-svh flex-col">
@@ -29,6 +31,7 @@ function StorefrontFrame({ children }: { children: ReactNode }) {
                 onSearch={() => drawers.show('search')}
                 onBag={() => drawers.show('bag')}
                 onMenu={() => drawers.show('menu')}
+                overlay={overHero}
             />
 
             <main
@@ -57,6 +60,25 @@ function StorefrontFrame({ children }: { children: ReactNode }) {
             />
         </div>
     );
+}
+
+/** Whether the page is still at the top of a campaign image. */
+function useOverHero(hasHero: boolean): boolean {
+    const [atTop, setAtTop] = useState(true);
+
+    useEffect(() => {
+        if (!hasHero) {
+            return;
+        }
+
+        const update = () => setAtTop(window.scrollY < 40);
+        update();
+        window.addEventListener('scroll', update, { passive: true });
+
+        return () => window.removeEventListener('scroll', update);
+    }, [hasHero]);
+
+    return hasHero && atTop;
 }
 
 /** Every storefront page: announcement, header, content, footer (NAV-1 to 6). */

@@ -14,6 +14,10 @@
 /* There is no dark theme. Keep `dark:` classes in the starter parts inert. */
 @custom-variant dark (&:is(.dark *));
 
+/* Devices with a real hover, such as a mouse. Touch screens get quick add
+   and hover images without hovering (DESIGN section 10). */
+@custom-variant can-hover (@media (hover: hover) and (pointer: fine));
+
 /*
  * Bridge for the starter kit's shadcn/ui parts (dialog, sheet, select,
  * accordion and the account settings screens). Every name points at a

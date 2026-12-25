@@ -47,7 +47,7 @@ export function IconButton({
             {count !== undefined && count > 0 && (
                 <span
                     aria-hidden="true"
-                    className="absolute top-[3px] right-px min-w-[18px] rounded-full bg-black px-1 py-px text-center text-micro text-on-dark tabular-nums"
+                    className="absolute top-[3px] right-px min-w-[18px] rounded-full bg-black px-1 py-px text-center text-micro text-on-dark tabular-nums [[data-overlay]_&]:bg-on-dark [[data-overlay]_&]:text-black"
                 >
                     {count}
                 </span>

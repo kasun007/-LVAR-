@@ -9,6 +9,7 @@ use App\Domain\Catalogue\Enums\ImageView;
 use App\Domain\Catalogue\Enums\ProductLabel;
 use App\Domain\Catalogue\Enums\ProductStatus;
 use App\Domain\Catalogue\Enums\Size;
+use App\Domain\Settings\SiteSettings;
 use App\Models\Category;
 use App\Models\Collection;
 use App\Models\Colour;
@@ -97,6 +98,12 @@ class CatalogueSeeder extends Seeder
         ['Printed silk scarf', 'Accessories', 4_900, null, false, 'Plum', '100% silk twill', 'A plum silk scarf printed with gold chains and shells.', 'in', [['JGl6nH5XhMU', 0.5, 0.5]], [0.5, 0.5]],
     ];
 
+    /** The home page campaign image and brand story image (HOME-1, HOME-4). */
+    private const array HOME = [
+        'home_hero' => ['photo' => ['eCAVv9PXfV0', 0.5, 0.5], 'aspect' => 3 / 2, 'path' => 'site/home-hero.jpg', 'alt' => 'A woman in a long white dress walking through a sunlit field'],
+        'home_story' => ['photo' => ['pkOSF1frs1g', 0.5, 0.55], 'aspect' => 1.0, 'path' => 'site/home-story.jpg', 'alt' => 'Garments hanging in a bright, minimal shop'],
+    ];
+
     private const array COLLECTIONS = [
         'The linen edit' => [
             'photo' => ['pt3EBzQcxP0', 0.5, 0.45],
@@ -125,6 +132,7 @@ class CatalogueSeeder extends Seeder
     public function __construct(
         private readonly StoreProductImage $storeImage,
         private readonly PhotoCropper $cropper,
+        private readonly SiteSettings $settings,
     ) {}
 
     public function run(): void
@@ -155,6 +163,24 @@ class CatalogueSeeder extends Seeder
 
         $this->storePendingImages();
         $this->collections();
+        $this->homeImages();
+    }
+
+    private function homeImages(): void
+    {
+        $disk = Storage::disk((string) config('store.image_disk'));
+        $placeholders = $this->placeholders();
+
+        foreach (self::HOME as $key => ['photo' => [$id, $x, $y], 'aspect' => $aspect, 'path' => $path, 'alt' => $alt]) {
+            $file = $placeholders
+                ? $placeholders->render([PlaceholderRequest::drape(self::COLOURS['Oat'], 'sand')])[0]
+                : $this->cropper->crop($this->photo($id), $aspect, $x, $y);
+
+            $disk->put($path, (string) file_get_contents($file));
+            @unlink($file);
+
+            $this->settings->put($key, ['path' => $path, 'alt' => $alt]);
+        }
     }
 
     /** Flat blocks instead of photographs, when a test asks for them. */

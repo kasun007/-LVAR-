@@ -43,6 +43,8 @@ The file name is the photo's Unsplash ID; its page is
 | `pt3EBzQcxP0.jpg` | Polina Kuzovkova       | The linen edit (collection header) |
 | `uEDvD3dmSNk.jpg` | Priscilla Du Preez     | Office hours (collection header)   |
 | `uQtRtfFF4Qk.jpg` | Chandra Oh             | Coast weekend (collection header)  |
+| `eCAVv9PXfV0.jpg` | Kawê Rodrigues         | Home page campaign image           |
+| `pkOSF1frs1g.jpg` | Samuel Sng             | Home page brand story image        |
 
 People in these photos are models from the photographers' shoots. They do not
 endorse this store or its products.

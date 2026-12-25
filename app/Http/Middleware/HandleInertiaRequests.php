@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Domain\Settings\SiteSettings;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -43,7 +44,7 @@ class HandleInertiaRequests extends Middleware
             'store' => [
                 'name' => config('store.name'),
             ],
-            'announcement' => $this->announcement(),
+            'announcement' => app(SiteSettings::class)->announcement(),
             // Phase 5 replaces this with the shopper's bag.
             'bag' => [
                 'count' => 0,
@@ -53,27 +54,6 @@ class HandleInertiaRequests extends Middleware
                 'user' => $request->user()?->only(['id', 'name', 'email']),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
-        ];
-    }
-
-    /**
-     * The bar above the header (NAV-6), or null when it is hidden.
-     *
-     * @return array{text: string, href: string|null}|null
-     */
-    private function announcement(): ?array
-    {
-        $text = config('store.announcement.text');
-
-        if (! is_string($text) || $text === '') {
-            return null;
-        }
-
-        $href = config('store.announcement.href');
-
-        return [
-            'text' => $text,
-            'href' => is_string($href) && $href !== '' ? $href : null,
         ];
     }
 }

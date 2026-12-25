@@ -51,6 +51,12 @@ class UserFactory extends Factory
     /**
      * Indicate that the model has two-factor authentication configured.
      */
+    /** A store admin, with the two-factor sign-in the admin area requires. */
+    public function admin(): static
+    {
+        return $this->withTwoFactor()->state(['role' => \App\Domain\Accounts\Enums\UserRole::Admin]);
+    }
+
     public function withTwoFactor(): static
     {
         return $this->state(fn (array $attributes) => [

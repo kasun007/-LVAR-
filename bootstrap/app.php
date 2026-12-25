@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Domain\Bag\Exceptions\InsufficientStock;
 use App\Domain\Bag\Exceptions\ProductUnavailable;
+use App\Http\Middleware\EnsureAdmin;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\IdentifyShopper;
 use App\Http\Middleware\SecurityHeaders;
@@ -21,6 +22,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: ['sidebar_state']);
+
+        $middleware->alias(['admin' => EnsureAdmin::class]);
 
         // PayHere's notifications are protected by their signature instead.
         $middleware->preventRequestForgery(except: ['webhooks/payhere']);

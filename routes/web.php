@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', HomeController::class)->name('home');
+Route::get('/sitemap.xml', App\Http\Controllers\Storefront\SitemapController::class)->name('sitemap');
 
 Route::get('/clothing', ProductIndexController::class)->name('products.index');
 Route::get('/new-arrivals', ProductIndexController::class)->name('products.new-arrivals');

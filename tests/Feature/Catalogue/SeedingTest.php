@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\City;
 use App\Models\Collection;
 use App\Models\District;
+use App\Models\Order;
 use App\Models\Product;
 use App\Models\ShippingRate;
 use App\Models\User;
@@ -129,4 +130,14 @@ it('seeds sample customers and a local admin with plainly invented details', fun
     expect(User::query()->where('role', 'customer')->count())->toBe(7)
         ->and(User::query()->where('role', 'admin')->pluck('email')->all())->toBe(['admin@example.com'])
         ->and(User::query()->pluck('email')->every(fn (string $email): bool => str_ends_with($email, '@example.com')))->toBeTrue();
+});
+
+it('leaves room for real orders after the sample orders', function (): void {
+    $this->seed(DatabaseSeeder::class);
+    $highest = Order::query()->pluck('number')->map(fn (string $number): int => (int) substr($number, 3))->max();
+
+    $next = (int) Illuminate\Support\Facades\DB::selectOne("select nextval('order_number_seq') as value")->value;
+
+    expect(Order::query()->count())->toBeGreaterThan(0)
+        ->and($next)->toBeGreaterThan($highest);
 });

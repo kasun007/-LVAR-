@@ -13,6 +13,7 @@ use App\Models\Payment;
 use App\Models\ProductVariant;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use RuntimeException;
 
@@ -47,7 +48,6 @@ class SampleOrderSeeder extends Seeder
         }
 
         mt_srand(2026);
-        $sequence = 1001;
 
         foreach (range(0, 35) as $index) {
             $status = self::STATUSES[$index % count(self::STATUSES)];
@@ -64,7 +64,8 @@ class SampleOrderSeeder extends Seeder
 
             $order = new Order;
             $order->forceFill([
-                'number' => 'LF-'.$sequence++,
+                // The same sequence checkout uses, so real orders never collide.
+                'number' => 'LF-'.DB::selectOne("select nextval('order_number_seq') as value")->value,
                 'checkout_key' => (string) Str::uuid(),
                 'user_id' => $index % 5 === 4 ? null : $customer->id,
                 'access_token' => Str::random(40),

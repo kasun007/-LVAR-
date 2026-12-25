@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 
 import { MAIN_CONTENT_ID, SkipLink } from '@/components/layout/skip-link';
 import type { NavLink } from '@/lib/navigation';
-import { isCurrent } from '@/lib/navigation';
+import { adminLinks } from '@/lib/admin-navigation';
 
 /*
  * The admin area (picture 08): the same theme with tighter spacing, a black
@@ -12,7 +12,7 @@ import { isCurrent } from '@/lib/navigation';
  */
 export default function AdminLayout({
     children,
-    links = [],
+    links = adminLinks,
 }: {
     children: ReactNode;
     links?: NavLink[];
@@ -33,7 +33,11 @@ export default function AdminLayout({
                                 <Link
                                     href={link.href}
                                     aria-current={
-                                        isCurrent(link.href, url)
+                                        (
+                                            link.href === '/admin'
+                                                ? url === '/admin'
+                                                : url.startsWith(link.href)
+                                        )
                                             ? 'page'
                                             : undefined
                                     }
@@ -45,6 +49,22 @@ export default function AdminLayout({
                         ))}
                     </ul>
                 </nav>
+                <div className="mt-s6 grid gap-s1 border-t border-charcoal pt-s5 text-ui">
+                    <Link
+                        href="/"
+                        className="inline-block py-s3 text-on-dark-muted hover:text-on-dark focus-visible:outline-on-dark"
+                    >
+                        View the store
+                    </Link>
+                    <Link
+                        href="/logout"
+                        method="post"
+                        as="button"
+                        className="py-s3 text-left text-on-dark-muted hover:text-on-dark focus-visible:outline-on-dark"
+                    >
+                        Sign out
+                    </Link>
+                </div>
             </aside>
             <main
                 id={MAIN_CONTENT_ID}

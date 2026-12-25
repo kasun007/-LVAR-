@@ -16,12 +16,7 @@ use Illuminate\Support\Facades\Route;
 
 /*
 | Storefront (DESIGN section 6).
-|
-| Routes still rendering `storefront/pending` are built in later phases;
-| each exists now so every navigation link works (NAV-1).
 */
-
-$pending = static fn (string $title): array => ['title' => $title];
 
 Route::get('/', HomeController::class)->name('home');
 
@@ -50,15 +45,70 @@ Route::get('/wishlist', [WishlistController::class, 'index'])->name('wishlist.in
 Route::put('/wishlist/{product}', [WishlistController::class, 'update'])->whereNumber('product')->name('wishlist.update');
 Route::delete('/wishlist/{product}', [WishlistController::class, 'destroy'])->whereNumber('product')->name('wishlist.destroy');
 
-// Phase 7: account.
-Route::inertia('/account', 'storefront/pending', $pending('My account'))
-    ->middleware('auth')
-    ->name('account');
+Route::middleware('auth')->group(function (): void {
+    Route::get('/account', [App\Http\Controllers\Storefront\AccountController::class, 'index'])->name('account');
+    Route::put('/account', [App\Http\Controllers\Storefront\AccountController::class, 'update'])->name('account.update');
+    Route::get('/account/orders/{number}', [App\Http\Controllers\Storefront\AccountController::class, 'show'])->name('account.orders.show');
+});
 
-// Phase 8: content pages.
-Route::inertia('/about', 'storefront/pending', $pending('About us'))->name('pages.about');
-Route::inertia('/contact', 'storefront/pending', $pending('Contact us'))->name('pages.contact');
-Route::inertia('/faq', 'storefront/pending', $pending('Questions and answers'))->name('pages.faq');
-Route::inertia('/shipping-returns', 'storefront/pending', $pending('Shipping and returns'))->name('pages.shipping-returns');
+Route::get('/about', [App\Http\Controllers\Storefront\PageController::class, 'show'])->defaults('slug', 'about')->name('pages.about');
+Route::get('/faq', [App\Http\Controllers\Storefront\PageController::class, 'show'])->defaults('slug', 'faq')->name('pages.faq');
+Route::get('/shipping-returns', [App\Http\Controllers\Storefront\PageController::class, 'show'])->defaults('slug', 'shipping-returns')->name('pages.shipping-returns');
+Route::get('/contact', [App\Http\Controllers\Storefront\PageController::class, 'contact'])->name('pages.contact');
+Route::post('/contact', [App\Http\Controllers\Storefront\PageController::class, 'sendMessage'])->middleware('throttle:3,1')->name('pages.contact.send');
 
 require __DIR__.'/settings.php';
+
+/*
+| Admin (DESIGN section 6). Every route needs a signed-in admin with
+| two-factor sign-in (EnsureAdmin) and passes a policy check (ADM-11).
+*/
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function (): void {
+    Route::get('/', App\Http\Controllers\Admin\OverviewController::class)->name('overview');
+
+    Route::get('/products', [App\Http\Controllers\Admin\ProductController::class, 'index'])->name('products.index');
+    Route::get('/products/create', [App\Http\Controllers\Admin\ProductController::class, 'create'])->name('products.create');
+    Route::post('/products', [App\Http\Controllers\Admin\ProductController::class, 'store'])->name('products.store');
+    Route::get('/products/{product}', [App\Http\Controllers\Admin\ProductController::class, 'edit'])->whereNumber('product')->name('products.edit');
+    Route::put('/products/{product}', [App\Http\Controllers\Admin\ProductController::class, 'update'])->whereNumber('product')->name('products.update');
+    Route::delete('/products/{product}', [App\Http\Controllers\Admin\ProductController::class, 'destroy'])->whereNumber('product')->name('products.destroy');
+
+    Route::post('/products/{product}/images', [App\Http\Controllers\Admin\ProductImageController::class, 'store'])->whereNumber('product')->name('products.images.store');
+    Route::put('/products/{product}/images/order', [App\Http\Controllers\Admin\ProductImageController::class, 'reorder'])->whereNumber('product')->name('products.images.reorder');
+    Route::put('/products/{product}/images/{image}', [App\Http\Controllers\Admin\ProductImageController::class, 'update'])->whereNumber(['product', 'image'])->name('products.images.update');
+    Route::delete('/products/{product}/images/{image}', [App\Http\Controllers\Admin\ProductImageController::class, 'destroy'])->whereNumber(['product', 'image'])->name('products.images.destroy');
+
+    Route::put('/products/{product}/stock', [App\Http\Controllers\Admin\ProductStockController::class, 'update'])->whereNumber('product')->name('products.stock.update');
+    Route::post('/products/{product}/colours', [App\Http\Controllers\Admin\ProductStockController::class, 'storeColour'])->whereNumber('product')->name('products.colours.store');
+
+    Route::get('/categories', [App\Http\Controllers\Admin\CategoryController::class, 'index'])->name('categories.index');
+    Route::post('/categories', [App\Http\Controllers\Admin\CategoryController::class, 'store'])->name('categories.store');
+    Route::put('/categories/order', [App\Http\Controllers\Admin\CategoryController::class, 'reorder'])->name('categories.reorder');
+    Route::put('/categories/{category}', [App\Http\Controllers\Admin\CategoryController::class, 'update'])->whereNumber('category')->name('categories.update');
+
+    Route::get('/collections', [App\Http\Controllers\Admin\CollectionController::class, 'index'])->name('collections.index');
+    Route::get('/collections/create', [App\Http\Controllers\Admin\CollectionController::class, 'create'])->name('collections.create');
+    Route::post('/collections', [App\Http\Controllers\Admin\CollectionController::class, 'store'])->name('collections.store');
+    Route::get('/collections/{collection}', [App\Http\Controllers\Admin\CollectionController::class, 'edit'])->whereNumber('collection')->name('collections.edit');
+    Route::post('/collections/{collection}', [App\Http\Controllers\Admin\CollectionController::class, 'update'])->whereNumber('collection')->name('collections.update');
+
+    Route::get('/inventory', [App\Http\Controllers\Admin\InventoryController::class, 'index'])->name('inventory.index');
+    Route::put('/inventory/{variant}', [App\Http\Controllers\Admin\InventoryController::class, 'update'])->whereNumber('variant')->name('inventory.update');
+
+    Route::get('/orders', [App\Http\Controllers\Admin\OrderController::class, 'index'])->name('orders.index');
+    Route::get('/orders/{number}', [App\Http\Controllers\Admin\OrderController::class, 'show'])->name('orders.show');
+    Route::put('/orders/{number}/status', [App\Http\Controllers\Admin\OrderController::class, 'transition'])->name('orders.transition');
+
+    Route::get('/customers', [App\Http\Controllers\Admin\CustomerController::class, 'index'])->name('customers.index');
+    Route::get('/customers/export', [App\Http\Controllers\Admin\CustomerController::class, 'export'])->middleware('password.confirm')->name('customers.export');
+    Route::get('/customers/{customer}', [App\Http\Controllers\Admin\CustomerController::class, 'show'])->whereNumber('customer')->name('customers.show');
+
+    Route::get('/reports', App\Http\Controllers\Admin\ReportController::class)->name('reports');
+
+    Route::get('/messages', [App\Http\Controllers\Admin\MessageController::class, 'index'])->name('messages.index');
+    Route::put('/messages/{message}/read', [App\Http\Controllers\Admin\MessageController::class, 'read'])->whereNumber('message')->name('messages.read');
+
+    Route::get('/settings', [App\Http\Controllers\Admin\SettingsController::class, 'edit'])->name('settings.edit');
+    Route::put('/settings/announcement', [App\Http\Controllers\Admin\SettingsController::class, 'updateAnnouncement'])->name('settings.announcement');
+    Route::post('/settings/home-image', [App\Http\Controllers\Admin\SettingsController::class, 'updateHomeImage'])->name('settings.home-image');
+});

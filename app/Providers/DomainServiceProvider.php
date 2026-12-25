@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Domain\Bag\Data\Shopper;
+use App\Domain\Catalogue\Actions\DeleteProductImage;
+use App\Domain\Catalogue\Actions\SaveCollection;
 use App\Domain\Catalogue\Actions\StoreProductImage;
+use App\Domain\Orders\Queries\OrderSearchQuery;
 use App\Domain\Payments\Actions\HandlePaymentNotification;
 use App\Domain\Payments\Gateways\CashOnDeliveryGateway;
 use App\Domain\Payments\Gateways\PayHere\PayHereGateway;
@@ -13,6 +16,9 @@ use App\Domain\Payments\Gateways\PayHere\PayHereNotificationReader;
 use App\Domain\Payments\Gateways\PayHere\PayHereSignature;
 use App\Domain\Payments\PaymentManager;
 use App\Domain\Payments\PaymentMethods;
+use App\Domain\Reports\Queries\OverviewQuery;
+use App\Domain\Reports\Queries\SalesReportQuery;
+use App\Domain\Settings\Actions\UpdateHomeImage;
 use App\Domain\Shipping\Methods\ExpressDelivery;
 use App\Domain\Shipping\Methods\StandardDelivery;
 use App\Domain\Shipping\ShippingQuoter;
@@ -49,7 +55,7 @@ class DomainServiceProvider extends ServiceProvider
         });
 
         // Product photographs go to the disk named in config/store.php.
-        $this->app->when(StoreProductImage::class)
+        $this->app->when([StoreProductImage::class, DeleteProductImage::class, SaveCollection::class, UpdateHomeImage::class])
             ->needs(Filesystem::class)
             ->give(fn (): Filesystem => Storage::disk((string) config('store.image_disk')));
 
@@ -70,6 +76,11 @@ class DomainServiceProvider extends ServiceProvider
                 notifyUrl: route('payhere.notify'),
             ),
         ]));
+
+        // Reports and order dates use Sri Lankan days (config/store.php).
+        $this->app->when([SalesReportQuery::class, OverviewQuery::class, OrderSearchQuery::class])
+            ->needs('$timezone')
+            ->give(fn (): string => (string) config('store.timezone'));
 
         $this->app->when(HandlePaymentNotification::class)
             ->needs('$currency')

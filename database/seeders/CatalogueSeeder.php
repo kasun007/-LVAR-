@@ -14,8 +14,8 @@ use App\Models\Collection;
 use App\Models\Colour;
 use App\Models\Product;
 use App\Models\ProductVariant;
-use Database\Seeders\Support\BlockPlaceholders;
-use Database\Seeders\Support\IllustratedPlaceholders;
+use Closure;
+use Database\Seeders\Support\PhotoCropper;
 use Database\Seeders\Support\PlaceholderRenderer;
 use Database\Seeders\Support\PlaceholderRequest;
 use Illuminate\Database\Seeder;
@@ -24,42 +24,41 @@ use Illuminate\Support\Str;
 use RuntimeException;
 
 /**
- * A demonstration catalogue: 24 products over the six categories, some
- * sold out, each with front, back and detail placeholders per colour, and
- * three collections with header images. Refuses to run in production,
- * where real products and photographs go.
+ * A demonstration catalogue: 24 products over the six categories, three of
+ * them sold out, and three collections with header images. Refuses to run in
+ * production, where the client's own products and photographs go.
  *
- * Pictures are garment drawings when Node is available (the dev image),
- * or flat colour blocks otherwise (tests and CI). Bind a
- * PlaceholderRenderer to choose.
+ * Photographs are free Unsplash images in database/seeders/photos (see
+ * CREDITS.md there), cut to 3:4 with a close crop for the detail view. Stock
+ * photography has no back views, so products have a front photograph and a
+ * detail, plus a second front where the shoot had one.
+ *
+ * Tests bind a PlaceholderRenderer, which swaps the photographs for flat
+ * colour blocks to keep them fast.
  */
 class CatalogueSeeder extends Seeder
 {
+    private const string PHOTOS = __DIR__.'/photos';
+
     private const array CATEGORIES = ['Dresses', 'Tops', 'Shirts', 'Trousers', 'Skirts', 'Accessories'];
 
     private const array COLOURS = [
-        'Black' => '#2b2927',
+        'Black' => '#1f1d1c',
+        'Ink' => '#2b2a3a',
+        'Cornflower' => '#4f74a6',
         'Cream' => '#ece6da',
         'White' => '#f6f4ef',
-        'Navy' => '#2f3a4c',
-        'Rust' => '#9a5a3c',
-        'Khaki' => '#a39672',
-        'Sage' => '#8a9279',
-    ];
-
-    /** How each category is drawn; a few accessories show their cloth instead. */
-    private const array GARMENTS = [
-        'Dresses' => 'dress',
-        'Tops' => 'top',
-        'Shirts' => 'shirt',
-        'Trousers' => 'trousers',
-        'Skirts' => 'skirt',
-        'Accessories' => 'bag',
-    ];
-
-    private const array GARMENT_OVERRIDES = [
-        'Handloom cotton scarf' => 'cloth',
-        'Woven leather belt' => 'cloth',
+        'Ivory' => '#efe9dc',
+        'Mustard' => '#c39a3c',
+        'Navy stripe' => '#3a4560',
+        'Coral print' => '#d9785b',
+        'Oat' => '#d8cbb5',
+        'Multi stripe' => '#c96f5a',
+        'Forest' => '#2f4a3a',
+        'Tan' => '#a0643a',
+        'Espresso' => '#3d2b24',
+        'Natural' => '#c9a875',
+        'Plum' => '#5a2a5e',
     ];
 
     private const string CARE_WOVEN = 'Machine wash cold on a gentle cycle. Dry flat in the shade. Cool iron on the reverse.';
@@ -67,76 +66,77 @@ class CatalogueSeeder extends Seeder
     private const string CARE_DELICATE = 'Hand wash cold or dry clean. Do not wring. Steam to release creases.';
 
     /**
-     * name, category, price, label, featured, colours, fabric, description,
-     * stock: 'in' | 'sold-out' | list of sizes that have sold out | 'low'
+     * name, category, price, label, featured, colour, fabric, description,
+     * stock ('in' | 'low' | 'sold-out' | sizes that have sold out),
+     * front photographs [Unsplash ID, focus x, focus y], detail focus [x, y].
      */
     private const array PRODUCTS = [
-        ['Linen shift dress', 'Dresses', 8_900, 'new', true, ['Sage', 'Cream', 'Black'], '100% linen', 'A straight shift that skims the body, with a round neck and side pockets. Falls just below the knee.', 'in'],
-        ['Linen shirt dress', 'Dresses', 9_900, 'bestseller', true, ['Cream', 'Navy'], '100% linen', 'A long shirt dress with a soft collar, a tie belt and buttons to the hem.', 'low'],
-        ['Swing midi dress', 'Dresses', 9_500, null, false, ['Rust', 'Black'], '55% linen, 45% viscose', 'Sleeveless, with a fitted bodice and a full skirt that moves as you walk.', 'in'],
-        ['Wrap work dress', 'Dresses', 11_900, null, false, ['Navy', 'Black'], '100% viscose crepe', 'A true wrap in a weighty crepe that resists creases, with sleeves to the elbow.', 'sold-out'],
-        ['Sleeveless linen top', 'Tops', 4_900, 'new', false, ['Cream', 'Black', 'Rust'], '100% linen', 'A button-front top with a small collar and a straight hem. Cool through the afternoon heat.', 'in'],
-        ['V-neck linen top', 'Tops', 5_500, 'bestseller', false, ['Sage', 'Cream'], '100% linen', 'A loose V-neck with dropped shoulders and short sleeves.', 'in'],
-        ['Ribbed cotton tank', 'Tops', 3_900, null, false, ['Black', 'Cream'], '95% cotton, 5% elastane', 'A close-ribbed tank with a high neck, made for layering.', 'low'],
-        ['Cropped boxy tee', 'Tops', 3_500, null, false, ['Khaki', 'Cream'], '100% cotton jersey', 'A heavy cotton tee, cropped and boxy, with dropped shoulders.', ['XS', 'S']],
-        ['Oversized linen shirt', 'Shirts', 7_900, 'bestseller', true, ['Cream', 'Navy'], '100% linen', 'Cut long and wide, with one chest pocket and a curved hem.', 'in'],
-        ['Classic white shirt', 'Shirts', 6_900, 'new', false, ['White'], '100% cotton poplin', 'A crisp poplin shirt with a narrow collar and a pleat at the back. Tucks in or wears open.', 'in'],
-        ['Striped camp shirt', 'Shirts', 6_500, null, false, ['Navy', 'Rust'], '100% cotton seersucker', 'A short-sleeved shirt with an open collar, in a fine stripe that stands away from the skin.', 'in'],
-        ['Utility linen shirt', 'Shirts', 8_500, null, false, ['Khaki'], '100% linen', 'Two buttoned chest pockets, a belted waist and sleeves that roll and fasten.', 'sold-out'],
-        ['Drawcord wide-leg trousers', 'Trousers', 8_900, 'bestseller', true, ['Cream', 'Black', 'Khaki'], '100% linen', 'A high-rise wide leg with a drawcord waist and deep side pockets.', ['XS']],
-        ['Tailored work trousers', 'Trousers', 9_900, 'new', false, ['Black', 'Navy'], '64% polyester, 34% viscose, 2% elastane', 'A pressed straight leg with a flat front and belt loops, made to last a full working day.', 'low'],
-        ['Linen culottes', 'Trousers', 7_500, null, false, ['Sage', 'Rust'], '100% linen', 'Cropped above the ankle, with a wide leg and an elastic back waist.', 'in'],
-        ['Cotton cargo trousers', 'Trousers', 8_500, null, false, ['Khaki', 'Black'], '100% cotton twill', 'Relaxed cargos with flap pockets and hems that tie to adjust.', 'in'],
-        ['Linen midi skirt', 'Skirts', 6_900, null, false, ['Cream', 'Sage'], '100% linen', 'An A-line midi with a flat waistband and a hidden side zip.', 'in'],
-        ['Satin slip skirt', 'Skirts', 7_500, 'new', true, ['Rust', 'Black'], '100% viscose satin', 'Cut on the bias so it moves with you. Elastic at the back of the waist.', 'in'],
-        ['Pencil work skirt', 'Skirts', 6_500, null, false, ['Navy', 'Black'], '96% polyester, 4% elastane crepe', 'A knee-length pencil skirt with a back slit and a full lining.', ['XL']],
-        ['Tiered maxi skirt', 'Skirts', 7_900, null, false, ['Rust'], '100% cotton voile', 'Three soft tiers to the ankle in a light, airy voile.', 'low'],
-        ['Woven straw bag', 'Accessories', 6_500, 'bestseller', true, ['Cream'], 'Hand-woven straw with leather handles', 'A roomy bag woven by hand, big enough for a day out.', 'in'],
-        ['Leather shoulder bag', 'Accessories', 12_900, null, false, ['Black', 'Rust'], 'Full-grain leather', 'A soft, slouched shoulder bag that folds over to close.', 'in'],
-        ['Handloom cotton scarf', 'Accessories', 3_900, null, false, ['Cream', 'Sage'], '100% handloom cotton', 'A long scarf woven on a hand loom in Sri Lanka, with fringed ends.', 'in'],
-        ['Woven leather belt', 'Accessories', 3_500, 'new', false, ['Black'], 'Plaited leather', 'A plaited leather belt that fastens at any point along its length.', 'sold-out'],
+        ['Satin slip maxi dress', 'Dresses', 14_900, 'new', true, 'Black', '100% viscose satin', 'A bias-cut slip to the ankle with fine straps. The satin catches the light as it moves.', 'in', [['D-bP1bHCvC0', 0.5, 0.5]], [0.5, 0.6]],
+        ['Satin button midi dress', 'Dresses', 12_900, null, false, 'Ink', '100% viscose satin', 'A sleeveless midi in deep ink satin, buttoned down the front, with a soft A-line skirt.', 'low', [['U0LRHpnrwg4', 0.5, 0.45]], [0.45, 0.6]],
+        ['Satin wrap dress', 'Dresses', 13_500, 'bestseller', true, 'Cornflower', '100% polyester satin', 'A long-sleeved wrap in cornflower satin, tied at the waist and loose through the body.', 'in', [['AX-7NFFrOZo', 0.5, 0.45]], [0.5, 0.55]],
+        ['Button-front sleeveless dress', 'Dresses', 9_900, null, false, 'Cream', '100% cotton', 'A cream sleeveless dress with a round neck and small buttons from neck to waist.', 'in', [['4nlNvrNk9Ec', 0.5, 0.45]], [0.55, 0.55]],
+        ['Peplum top', 'Tops', 5_900, 'new', false, 'Cream', '100% cotton', 'Short puffed sleeves and a gathered peplum that flares just above the hip.', 'in', [['AY3RCM6Caf0', 0.5, 0.45]], [0.5, 0.6]],
+        ['Sleeveless linen blouse', 'Tops', 5_500, 'bestseller', true, 'White', '100% linen', 'An airy white linen blouse with a split neck and a loose, easy body.', 'in', [['QpvMdWqFe1s', 0.6, 0.5]], [0.68, 0.52]],
+        ['Puff-sleeve blouse', 'Tops', 6_500, null, false, 'Mustard', '100% cotton voile', 'A mustard blouse with gathered puff sleeves and a soft collar.', 'sold-out', [['Q__CFbd3Jeo', 0.5, 0.5]], [0.47, 0.6]],
+        ['Striped long-sleeve top', 'Tops', 4_500, null, false, 'Navy stripe', '100% cotton jersey', 'A fine navy and white stripe with a wide boat neck and long sleeves.', ['XS', 'S'], [['ZD4cpHdg4eg', 0.5, 0.45]], [0.5, 0.78]],
+        ['Oversized linen shirt', 'Shirts', 7_900, 'bestseller', true, 'White', '100% linen', 'Cut long and wide, with a mandarin collar and sleeves that roll to the elbow.', 'in', [['4vXy06iLTO8', 0.5, 0.42], ['uMtZq8Tjid4', 0.5, 0.6]], [0.5, 0.6]],
+        ['Relaxed cotton shirt', 'Shirts', 6_900, 'new', false, 'White', '100% cotton poplin', 'A crisp white shirt cut loose, to wear open over a vest or buttoned and tucked.', 'in', [['x9TByYwqbZ0', 0.5, 0.42]], [0.35, 0.5]],
+        ['Soft drape blouse', 'Shirts', 7_500, null, false, 'Ivory', '100% viscose', 'A fluid ivory blouse with a relaxed neckline that falls softly from the shoulder.', 'low', [['CqarAUIIQAA', 0.5, 0.45]], [0.6, 0.75]],
+        ['Printed tunic shirt', 'Shirts', 8_500, null, false, 'Coral print', '100% cotton', 'A long buttoned tunic in a bold coral and teal print. Wear it with the matching trousers or alone.', 'in', [['f_9EmLmQYCE', 0.5, 0.55]], [0.5, 0.42]],
+        ['Tailored wide-leg trousers', 'Trousers', 9_900, 'bestseller', true, 'Black', '64% polyester, 34% viscose, 2% elastane', 'High-rise black trousers with front pleats and a full leg that falls to the floor.', ['XS'], [['9E7s5oyDmxg', 0.5, 0.5]], [0.5, 0.68]],
+        ['Wide-leg knit trousers', 'Trousers', 8_900, null, false, 'Oat', '70% viscose, 30% polyamide knit', 'Soft knitted trousers in oat with an elastic waist and a wide, swinging leg.', 'sold-out', [['jJEb8_zzr6o', 0.5, 0.5]], [0.55, 0.78]],
+        ['Cropped cotton trousers', 'Trousers', 6_900, 'new', false, 'Mustard', '98% cotton, 2% elastane', 'High-waisted mustard trousers with a pressed crease, cropped above the ankle.', 'in', [['VfMYOyPCWi0', 0.5, 0.42]], [0.5, 0.35]],
+        ['Striped wide-leg trousers', 'Trousers', 8_500, null, false, 'Multi stripe', '100% cotton', 'Wide trousers in a bright vertical stripe of coral, blue and gold.', 'low', [['2TVr__2eMbM', 0.5, 0.5]], [0.5, 0.82]],
+        ['A-line jersey skirt', 'Skirts', 4_900, null, false, 'Black', '95% viscose, 5% elastane jersey', 'A black skirt that skims the hip and flares to just above the knee.', 'in', [['O8wizgLm8iE', 0.5, 0.5]], [0.5, 0.56]],
+        ['Pleated stripe maxi skirt', 'Skirts', 8_900, 'new', true, 'Multi stripe', '100% polyester', 'Fine pleats in a wide stripe of yellow, blue, green and red, falling to the ankle.', 'in', [['D3z2GA4A-Lg', 0.5, 0.55]], [0.5, 0.72]],
+        ['Long forest skirt', 'Skirts', 7_900, null, false, 'Forest', '100% viscose', 'A deep green skirt that falls straight to the ankle with a soft, heavy drape.', ['XL'], [['iG8DHxngQes', 0.52, 0.55]], [0.52, 0.78]],
+        ['Ribbed knit skirt', 'Skirts', 5_900, null, false, 'Oat', '80% cotton, 20% polyamide', 'A close-ribbed knit skirt in oat with a wide waistband.', 'low', [['NyqI1um7d1Q', 0.55, 0.55]], [0.62, 0.75]],
+        ['Woven leather tote', 'Accessories', 14_500, 'bestseller', true, 'Tan', 'Woven full-grain leather with a metal chain', 'A large tan tote of woven leather strips, carried by a gold-tone chain.', 'in', [['tcVH_BwHtrc', 0.5, 0.5]], [0.48, 0.42]],
+        ['Leather shoulder bag', 'Accessories', 12_900, null, false, 'Espresso', 'Full-grain leather', 'A compact espresso shoulder bag with a curved top and a tab fastening.', 'sold-out', [['_doTxp9AS4w', 0.4, 0.5]], [0.42, 0.55]],
+        ['Straw market bag', 'Accessories', 5_900, 'new', false, 'Natural', 'Hand-woven straw with leather handles', 'A roomy market bag woven by hand, with long handles for the shoulder.', 'in', [['9I9Z2ERwD5o', 0.6, 0.45]], [0.65, 0.45]],
+        ['Printed silk scarf', 'Accessories', 4_900, null, false, 'Plum', '100% silk twill', 'A plum silk scarf printed with gold chains and shells.', 'in', [['JGl6nH5XhMU', 0.5, 0.5]], [0.5, 0.5]],
     ];
 
     private const array COLLECTIONS = [
         'The linen edit' => [
-            'tone' => '#c9bea8',
-            'ground' => 'sand',
-            'story' => 'Linen for heat and humidity: cut loose, washed soft, and better with every wear.',
-            'products' => ['Linen shift dress', 'Linen shirt dress', 'Sleeveless linen top', 'V-neck linen top', 'Oversized linen shirt', 'Drawcord wide-leg trousers', 'Linen culottes', 'Linen midi skirt'],
+            'photo' => ['pt3EBzQcxP0', 0.5, 0.45],
+            'story' => 'Light cloth in pale, natural colours: cut loose and easy to wear through the heat of the day.',
+            'products' => ['Sleeveless linen blouse', 'Oversized linen shirt', 'Relaxed cotton shirt', 'Button-front sleeveless dress', 'Peplum top', 'Wide-leg knit trousers'],
         ],
         'Office hours' => [
-            'tone' => '#2f3a4c',
-            'ground' => 'charcoal',
+            'photo' => ['uEDvD3dmSNk', 0.5, 0.5],
             'story' => 'Pieces that hold their shape from the morning meeting to the evening drive home.',
-            'products' => ['Wrap work dress', 'Classic white shirt', 'Tailored work trousers', 'Pencil work skirt', 'Leather shoulder bag', 'Woven leather belt'],
+            'products' => ['Tailored wide-leg trousers', 'Soft drape blouse', 'Satin button midi dress', 'A-line jersey skirt', 'Leather shoulder bag', 'Striped long-sleeve top'],
         ],
         'Coast weekend' => [
-            'tone' => '#9a5a3c',
-            'ground' => 'beige',
-            'story' => 'Light cloth and easy shapes for a few days by the sea.',
-            'products' => ['Swing midi dress', 'Satin slip skirt', 'Tiered maxi skirt', 'Striped camp shirt', 'Woven straw bag', 'Handloom cotton scarf'],
+            'photo' => ['uQtRtfFF4Qk', 0.5, 0.5],
+            'story' => 'Colour, print and satin for a few days by the sea.',
+            'products' => ['Satin slip maxi dress', 'Satin wrap dress', 'Printed tunic shirt', 'Pleated stripe maxi skirt', 'Striped wide-leg trousers', 'Straw market bag', 'Printed silk scarf'],
         ],
     ];
 
     /**
-     * Images waiting to be drawn and stored, so they render in one batch.
+     * Images to store once every product exists.
      *
-     * @var list<array{product: Product, colour: Colour, view: ImageView, alt: string, request: PlaceholderRequest}>
+     * @var list<array{product: Product, colour: Colour, view: ImageView, alt: string, make: Closure(): string}>
      */
     private array $pendingImages = [];
 
-    public function __construct(private readonly StoreProductImage $storeImage) {}
+    public function __construct(
+        private readonly StoreProductImage $storeImage,
+        private readonly PhotoCropper $cropper,
+    ) {}
 
     public function run(): void
     {
         if (app()->isProduction()) {
-            throw new RuntimeException('The demonstration catalogue uses placeholder photographs and must not be seeded in production.');
+            throw new RuntimeException('The demonstration catalogue uses sample photographs and must not be seeded in production.');
         }
 
         $categories = $this->categories();
         $colours = $this->colours();
 
-        foreach (self::PRODUCTS as $index => [$name, $category, $price, $label, $featured, $productColours, $fabric, $description, $stock]) {
+        foreach (self::PRODUCTS as $index => [$name, $category, $price, $label, $featured, $colour, $fabric, $description, $stock, $photos, $detail]) {
             $this->product(
                 index: $index,
                 name: $name,
@@ -144,42 +144,51 @@ class CatalogueSeeder extends Seeder
                 price: $price,
                 label: $label === null ? null : ProductLabel::from($label),
                 featured: $featured,
-                colours: array_map(fn (string $colour): Colour => $colours[$colour], $productColours),
+                colour: $colours[$colour],
                 fabric: $fabric,
                 description: $description,
                 stock: $stock,
+                photos: $photos,
+                detail: $detail,
             );
         }
 
-        $renderer = $this->renderer();
-        $this->storePendingImages($renderer);
-        $this->collections($renderer);
+        $this->storePendingImages();
+        $this->collections();
     }
 
-    private function renderer(): PlaceholderRenderer
+    /** Flat blocks instead of photographs, when a test asks for them. */
+    private function placeholders(): ?PlaceholderRenderer
     {
-        if (app()->bound(PlaceholderRenderer::class)) {
-            return app(PlaceholderRenderer::class);
+        return app()->bound(PlaceholderRenderer::class) ? app(PlaceholderRenderer::class) : null;
+    }
+
+    private function photo(string $id): string
+    {
+        $path = self::PHOTOS."/{$id}.jpg";
+
+        if (! is_file($path)) {
+            throw new RuntimeException("The sample photograph {$id}.jpg is missing from database/seeders/photos.");
         }
 
-        return IllustratedPlaceholders::available() ? new IllustratedPlaceholders : new BlockPlaceholders;
+        return $path;
     }
 
-    private function storePendingImages(PlaceholderRenderer $renderer): void
+    private function storePendingImages(): void
     {
-        $paths = $renderer->render(array_map(fn (array $pending): PlaceholderRequest => $pending['request'], $this->pendingImages));
+        foreach ($this->pendingImages as $pending) {
+            $path = ($pending['make'])();
 
-        foreach ($this->pendingImages as $index => $pending) {
             try {
                 $this->storeImage->handle(
                     product: $pending['product'],
-                    path: $paths[$index],
+                    path: $path,
                     view: $pending['view'],
                     colour: $pending['colour'],
                     alt: $pending['alt'],
                 );
             } finally {
-                @unlink($paths[$index]);
+                @unlink($path);
             }
         }
 
@@ -214,8 +223,9 @@ class CatalogueSeeder extends Seeder
     }
 
     /**
-     * @param  list<Colour>  $colours
      * @param  'in'|'low'|'sold-out'|list<string>  $stock
+     * @param  list<array{0: string, 1: float, 2: float}>  $photos
+     * @param  array{0: float, 1: float}  $detail
      */
     private function product(
         int $index,
@@ -224,10 +234,12 @@ class CatalogueSeeder extends Seeder
         int $price,
         ?ProductLabel $label,
         bool $featured,
-        array $colours,
+        Colour $colour,
         string $fabric,
         string $description,
         string|array $stock,
+        array $photos,
+        array $detail,
     ): void {
         $slug = Str::slug($name);
 
@@ -235,14 +247,16 @@ class CatalogueSeeder extends Seeder
             return;
         }
 
+        $delicate = str_contains(strtolower($fabric), 'silk') || str_contains(strtolower($fabric), 'satin');
+
         $product = new Product([
             'category_id' => $category->id,
             'name' => $name,
             'slug' => $slug,
             'description' => $description,
-            'information' => 'Designed in Colombo. Model is 175cm and wears size S.',
+            'information' => 'Designed in Colombo.',
             'fabric' => $fabric,
-            'care' => str_contains(strtolower($fabric), 'silk') || str_contains(strtolower($fabric), 'satin') ? self::CARE_DELICATE : self::CARE_WOVEN,
+            'care' => $delicate ? self::CARE_DELICATE : self::CARE_WOVEN,
             'label' => $label,
             'is_featured' => $featured,
             // Newest first in the order listed, a day apart.
@@ -256,28 +270,47 @@ class CatalogueSeeder extends Seeder
 
         $sizes = $category->slug === 'accessories' ? [Size::OneSize] : Size::clothing();
 
-        foreach ($colours as $colour) {
-            foreach ($sizes as $size) {
-                $variant = new ProductVariant([
-                    'product_id' => $product->id,
-                    'colour_id' => $colour->id,
-                    'size' => $size,
-                    'sku' => sprintf('LF-%04d-%s-%s', $product->id, strtoupper(substr($colour->name, 0, 3)), $size->code()),
-                ]);
-                $variant->forceFill(['stock' => $this->stockFor($stock, $size)])->save();
-            }
+        foreach ($sizes as $size) {
+            $variant = new ProductVariant([
+                'product_id' => $product->id,
+                'colour_id' => $colour->id,
+                'size' => $size,
+                'sku' => sprintf('LF-%04d-%s-%s', $product->id, strtoupper(substr(Str::slug($colour->name, ''), 0, 3)), $size->code()),
+            ]);
+            $variant->forceFill(['stock' => $this->stockFor($stock, $size)])->save();
+        }
 
-            $garment = self::GARMENT_OVERRIDES[$name] ?? self::GARMENTS[$category->name];
+        $this->queueImages($product, $name, $colour, $photos, $detail);
+    }
 
-            foreach (ImageView::cases() as $view) {
-                $this->pendingImages[] = [
-                    'product' => $product,
-                    'colour' => $colour,
-                    'view' => $view,
-                    'alt' => "{$name} in {$colour->name}, {$view->label()} view",
-                    'request' => PlaceholderRequest::product($garment, $view->value, $colour->hex),
-                ];
-            }
+    /**
+     * @param  list<array{0: string, 1: float, 2: float}>  $photos
+     * @param  array{0: float, 1: float}  $detail
+     */
+    private function queueImages(Product $product, string $name, Colour $colour, array $photos, array $detail): void
+    {
+        $placeholders = $this->placeholders();
+        $images = [];
+
+        foreach ($photos as [$id, $x, $y]) {
+            $images[] = [ImageView::Front, $placeholders
+                ? fn (): string => $placeholders->render([PlaceholderRequest::product('dress', 'front', $colour->hex)])[0]
+                : fn (): string => $this->cropper->crop($this->photo($id), PhotoCropper::PRODUCT, $x, $y)];
+        }
+
+        [$mainPhoto] = $photos[0];
+        $images[] = [ImageView::Detail, $placeholders
+            ? fn (): string => $placeholders->render([PlaceholderRequest::product('cloth', 'detail', $colour->hex)])[0]
+            : fn (): string => $this->cropper->crop($this->photo($mainPhoto), PhotoCropper::PRODUCT, $detail[0], $detail[1], zoom: 0.5, minWidth: 600)];
+
+        foreach ($images as [$view, $make]) {
+            $this->pendingImages[] = [
+                'product' => $product,
+                'colour' => $colour,
+                'view' => $view,
+                'alt' => $view === ImageView::Detail ? "{$name} in {$colour->name}, close view of the fabric" : "{$name} in {$colour->name}",
+                'make' => $make,
+            ];
         }
     }
 
@@ -292,19 +325,19 @@ class CatalogueSeeder extends Seeder
         };
     }
 
-    private function collections(PlaceholderRenderer $renderer): void
+    private function collections(): void
     {
-        $heroes = $renderer->render(array_values(array_map(
-            fn (array $collection): PlaceholderRequest => PlaceholderRequest::drape($collection['tone'], $collection['ground']),
-            self::COLLECTIONS,
-        )));
         $disk = Storage::disk((string) config('store.image_disk'));
+        $placeholders = $this->placeholders();
         $position = 0;
 
-        foreach (self::COLLECTIONS as $name => ['story' => $story, 'products' => $names]) {
+        foreach (self::COLLECTIONS as $name => ['photo' => [$id, $x, $y], 'story' => $story, 'products' => $names]) {
             $slug = Str::slug($name);
             $hero = "collections/{$slug}.jpg";
-            $file = $heroes[$position];
+            $file = $placeholders
+                ? $placeholders->render([PlaceholderRequest::drape(self::COLOURS['Oat'], 'sand')])[0]
+                : $this->cropper->crop($this->photo($id), PhotoCropper::HEADER, $x, $y);
+
             $disk->put($hero, (string) file_get_contents($file));
             @unlink($file);
 

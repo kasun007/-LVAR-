@@ -46,23 +46,22 @@ it('seeds some products that have sold out', function (): void {
         ->and($products->reject->isSoldOut()->count())->toBe(21);
 });
 
-it('PDP-1 gives every colour of every product a front, back and detail image', function (): void {
+it('gives every product a front photograph and a close detail', function (): void {
+    // Stock photography has no back views; PDP-1's back view comes with the client's own photographs.
     $this->seed(DatabaseSeeder::class);
 
-    foreach (Product::query()->with(['images', 'variants.colour'])->get() as $product) {
-        foreach ($product->colours() as $colour) {
-            $views = $product->images->where('colour_id', $colour->id)->map(fn ($image) => $image->view)->all();
+    foreach (Product::query()->with('images')->get() as $product) {
+        $views = $product->images->map(fn ($image) => $image->view)->unique()->values()->all();
 
-            expect(array_values($views))->toBe(ImageView::cases(), "{$product->name} in {$colour->name}");
-        }
+        expect($views)->toBe([ImageView::Front, ImageView::Detail], $product->name);
     }
 });
 
 it('ADM-4 seeds accessories in One size and clothing in XS to XL', function (): void {
     $this->seed(DatabaseSeeder::class);
 
-    $bag = Product::query()->where('slug', 'woven-straw-bag')->with('variants')->firstOrFail();
-    $dress = Product::query()->where('slug', 'linen-shift-dress')->with('variants')->firstOrFail();
+    $bag = Product::query()->where('slug', 'straw-market-bag')->with('variants')->firstOrFail();
+    $dress = Product::query()->where('slug', 'satin-slip-maxi-dress')->with('variants')->firstOrFail();
 
     expect($bag->variants->pluck('size.value')->unique()->values()->all())->toBe(['One size'])
         ->and($dress->variants->pluck('size.value')->unique()->values()->all())->toBe(['XS', 'S', 'M', 'L', 'XL']);
@@ -119,7 +118,8 @@ it('PAGE-2 gives every collection a header image and its products', function ():
     foreach ($collections as $collection) {
         expect($collection->products_count)->toBeGreaterThanOrEqual(5);
         Storage::disk('public')->assertExists((string) $collection->hero_path);
-        expect(getimagesizefromstring(Storage::disk('public')->get((string) $collection->hero_path))[0])->toBe(2400);
+        [$width, $height] = getimagesizefromstring(Storage::disk('public')->get((string) $collection->hero_path));
+        expect($width)->toBe($height * 2);
     }
 });
 

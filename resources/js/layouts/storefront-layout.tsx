@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { BagDrawer } from '@/components/bag/bag-drawer';
 import { AnnouncementBar } from '@/components/layout/announcement-bar';
 import { MobileMenu } from '@/components/layout/mobile-menu';
+import { StoreToasts } from '@/components/layout/store-toasts';
 import { SiteFooter } from '@/components/layout/site-footer';
 import { SiteHeader } from '@/components/layout/site-header';
 import { MAIN_CONTENT_ID, SkipLink } from '@/components/layout/skip-link';
@@ -56,8 +57,10 @@ function StorefrontFrame({ children }: { children: ReactNode }) {
             <BagDrawer
                 open={drawers.open === 'bag'}
                 onOpenChange={(open) => drawers.setOpen('bag', open)}
-                count={props.bag.count}
+                bag={props.bag}
+                checkoutHref="/checkout"
             />
+            <StoreToasts />
         </div>
     );
 }

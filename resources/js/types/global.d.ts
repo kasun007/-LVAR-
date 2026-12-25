@@ -1,5 +1,5 @@
 import type { Auth } from '@/types/auth';
-import type { Announcement, BagSummary, StoreProps } from '@/types/store';
+import type { AddedToBag, Announcement, Bag, StoreProps } from '@/types/store';
 
 declare module 'react' {
     interface InputHTMLAttributes<T> {
@@ -13,10 +13,15 @@ declare module '@inertiajs/core' {
             name: string;
             store: StoreProps;
             announcement: Announcement | null;
-            bag: BagSummary;
+            bag: Bag;
+            wishlist: number[];
             auth: Auth;
             sidebarOpen: boolean;
             [key: string]: unknown;
+        };
+        flashDataType: {
+            added?: AddedToBag;
+            toast?: { type: 'success' | 'error' | 'info'; message: string };
         };
     }
 }

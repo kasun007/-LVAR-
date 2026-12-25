@@ -103,6 +103,7 @@ export default function ProductShow({
                             onAdd={shop.add}
                             onWish={shop.toggleWish}
                             wished={shop.isWished(product)}
+                            adding={shop.adding}
                             withQuantity
                             stickyOnPhone
                             onGuide={

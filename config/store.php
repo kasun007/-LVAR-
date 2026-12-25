@@ -18,6 +18,9 @@ return [
 
     'currency' => 'LKR',
 
+    // Where alerts about payments that need a person go (DESIGN section 5).
+    'admin_email' => env('STORE_ADMIN_EMAIL', 'admin@example.com'),
+
     // Product photographs: the public disk locally, S3-compatible in production.
     'image_disk' => env('IMAGE_DISK', 'public'),
 

@@ -6,7 +6,13 @@ namespace App\Providers;
 
 use App\Domain\Bag\Data\Shopper;
 use App\Domain\Catalogue\Actions\StoreProductImage;
+use App\Domain\Payments\Actions\HandlePaymentNotification;
+use App\Domain\Payments\Gateways\CashOnDeliveryGateway;
+use App\Domain\Payments\Gateways\PayHere\PayHereGateway;
+use App\Domain\Payments\Gateways\PayHere\PayHereNotificationReader;
 use App\Domain\Payments\Gateways\PayHere\PayHereSignature;
+use App\Domain\Payments\PaymentManager;
+use App\Domain\Payments\PaymentMethods;
 use App\Domain\Shipping\Methods\ExpressDelivery;
 use App\Domain\Shipping\Methods\StandardDelivery;
 use App\Domain\Shipping\ShippingQuoter;
@@ -46,6 +52,28 @@ class DomainServiceProvider extends ServiceProvider
         $this->app->when(StoreProductImage::class)
             ->needs(Filesystem::class)
             ->give(fn (): Filesystem => Storage::disk((string) config('store.image_disk')));
+
+        $this->app->singleton(PaymentMethods::class, fn (): PaymentMethods => new PaymentMethods(
+            (array) config('payments.methods'),
+        ));
+
+        // Gateways are built only when a payment needs one.
+        $this->app->singleton(PaymentManager::class, fn ($app): PaymentManager => new PaymentManager([
+            PaymentMethods::CASH_ON_DELIVERY => fn (): CashOnDeliveryGateway => new CashOnDeliveryGateway,
+            'payhere' => fn (): PayHereGateway => new PayHereGateway(
+                signature: $app->make(PayHereSignature::class),
+                reader: new PayHereNotificationReader($app->make(PayHereSignature::class)),
+                checkoutUrl: (string) config('payments.payhere.checkout_url'),
+                currency: (string) config('payments.payhere.currency'),
+                returnUrl: url('/orders/{number}/{token}'),
+                cancelUrl: url('/orders/{number}/{token}'),
+                notifyUrl: route('payhere.notify'),
+            ),
+        ]));
+
+        $this->app->when(HandlePaymentNotification::class)
+            ->needs('$currency')
+            ->give(fn (): string => (string) config('payments.payhere.currency'));
 
         $this->app->singleton(PayHereSignature::class, fn (): PayHereSignature => new PayHereSignature(
             merchantId: (string) config('payments.payhere.merchant_id'),

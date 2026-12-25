@@ -2,9 +2,8 @@
 
 declare(strict_types=1);
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function (): void {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+// Card orders unpaid after 30 minutes are cancelled and their stock
+// returned (DESIGN section 5).
+Schedule::command('orders:cancel-unpaid')->everyFiveMinutes()->withoutOverlapping();

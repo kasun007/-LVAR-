@@ -1,7 +1,8 @@
-import { Link } from '@inertiajs/react';
+import { CampaignLink } from '@/components/home/campaign-link';
 
 type CampaignHeroProps = {
     image: { url: string; alt: string } | null;
+    eyebrow?: string;
     title: string;
     subtitle: string;
     links: { label: string; href: string }[];
@@ -14,6 +15,7 @@ type CampaignHeroProps = {
  */
 export function CampaignHero({
     image,
+    eyebrow,
     title,
     subtitle,
     links,
@@ -25,26 +27,35 @@ export function CampaignHero({
                     src={image.url}
                     alt={image.alt}
                     fetchPriority="high"
-                    className="absolute inset-0 size-full object-cover"
+                    className="absolute inset-0 size-full animate-fade object-cover object-[50%_30%]"
                 />
             )}
-            {/* A soft shade keeps the words readable on any photograph. */}
+            {/* A deep shade at the foot keeps the words readable on any photograph. */}
             <div
                 aria-hidden="true"
-                className="absolute inset-0 bg-linear-to-t from-black/55 via-black/15 to-black/25"
+                className="absolute inset-0 bg-linear-to-t from-black/80 via-black/45 via-50% to-black/30"
             />
-            <div className="relative grid justify-items-center gap-s4 px-s4 pt-40 pb-s7 text-center">
-                <h1 className="font-serif text-campaign uppercase">{title}</h1>
-                <p className="max-w-[46ch] text-body">{subtitle}</p>
-                <div className="mt-s2 flex flex-wrap justify-center gap-x-s6 gap-y-s2">
+            <div className="relative grid justify-items-center px-s4 pt-40 pb-s7 text-center md:pb-s8">
+                {eyebrow && (
+                    <p className="mb-s5 text-caps text-on-dark uppercase">
+                        {eyebrow}
+                    </p>
+                )}
+                <h1 className="max-w-[18ch] font-serif text-campaign uppercase md:max-w-none">
+                    {title}
+                </h1>
+                <span
+                    aria-hidden="true"
+                    className="my-s4 block h-s5 w-px bg-on-dark/60"
+                />
+                <p className="max-w-[46ch] text-body text-on-dark">
+                    {subtitle}
+                </p>
+                <div className="mt-s5 flex flex-wrap justify-center gap-x-s6 gap-y-s2">
                     {links.map((link) => (
-                        <Link
-                            key={link.label}
-                            href={link.href}
-                            className="inline-flex h-control-sm items-center bg-[linear-gradient(currentColor,currentColor)] bg-size-[100%_1px] bg-position-[50%_calc(100%-6px)] bg-no-repeat px-s2 text-caps text-on-dark uppercase transition-[background-size] duration-300 hover:bg-size-[calc(100%-28px)_1px] focus-visible:outline-on-dark"
-                        >
+                        <CampaignLink key={link.label} href={link.href}>
                             {link.label}
-                        </Link>
+                        </CampaignLink>
                     ))}
                 </div>
             </div>

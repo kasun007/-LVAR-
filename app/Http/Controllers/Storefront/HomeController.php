@@ -8,9 +8,11 @@ use App\Domain\Catalogue\Enums\ImageView;
 use App\Domain\Catalogue\Queries\ProductRelations;
 use App\Domain\Settings\SiteSettings;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\CollectionResource;
 use App\Http\Resources\ImageResource;
 use App\Http\Resources\ProductCardResource;
 use App\Models\Category;
+use App\Models\Collection;
 use App\Models\Product;
 use App\Models\ProductImage;
 use Illuminate\Database\Eloquent\Builder;
@@ -19,8 +21,8 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * HOME-1 to HOME-4: the campaign image, new arrivals, two categories and
- * the brand story.
+ * HOME-1 to HOME-4: the campaign image, new arrivals, two categories, the
+ * first collection and the brand story.
  */
 final class HomeController extends Controller
 {
@@ -42,6 +44,7 @@ final class HomeController extends Controller
             'story' => $this->image($settings->homeStory()),
             'newArrivals' => ProductCardResource::collection($newArrivals)->resolve(),
             'categories' => $this->featuredCategories(),
+            'feature' => $this->featuredCollection(),
         ]);
     }
 
@@ -79,6 +82,18 @@ final class HomeController extends Controller
                 ];
             })
             ->all());
+    }
+
+    /**
+     * The collection shown as an editorial band: the first one the shop shows.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function featuredCollection(): ?array
+    {
+        $collection = Collection::query()->visible()->first();
+
+        return $collection === null ? null : (new CollectionResource($collection))->resolve();
     }
 
     /**

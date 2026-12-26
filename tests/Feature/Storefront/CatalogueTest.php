@@ -58,6 +58,23 @@ it('HOME-4 shows the newest products, featured categories and the campaign image
         ->where('categories.1.name', 'Trousers'));
 });
 
+it('HOME-4 features the first visible collection with its header image', function (): void {
+    Collection::factory()->create(['name' => 'Hidden edit', 'is_visible' => false, 'position' => 0]);
+    Collection::factory()->create(['name' => 'The linen edit', 'slug' => 'the-linen-edit', 'story' => 'Light cloth.', 'hero_path' => 'collections/the-linen-edit.jpg', 'is_visible' => true, 'position' => 1]);
+    Collection::factory()->create(['name' => 'Office hours', 'is_visible' => true, 'position' => 2]);
+
+    $this->get(route('home'))->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->where('feature.name', 'The linen edit')
+        ->where('feature.story', 'Light cloth.')
+        ->where('feature.url', '/collections/the-linen-edit')
+        ->where('feature.heroUrl', fn (string $url): bool => str_ends_with($url, 'collections/the-linen-edit.jpg')));
+});
+
+it('HOME-4 leaves out the collection feature when there are no visible collections', function (): void {
+    $this->get(route('home'))->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->where('feature', null));
+});
+
 it('CAT-1 sends each card its image, name, LKR price and colours', function (): void {
     liveProduct(['name' => 'Satin wrap dress', 'price_lkr' => 13_500]);
 

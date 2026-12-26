@@ -44,6 +44,9 @@ services:
             - '${VITE_PORT:-5173}:5173'
         environment:
             VITE_DEV_HOST: 0.0.0.0
+            # File change events do not always cross the Colima mount, so
+            # the dev server checks for changes itself.
+            VITE_WATCH_POLLING: 'true'
 
     queue:
         <<: *app

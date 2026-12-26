@@ -26,6 +26,8 @@ export default defineConfig({
         strictPort: true,
         hmr: { host: 'localhost' },
         watch: {
+            usePolling: process.env.VITE_WATCH_POLLING === 'true',
+            interval: 300,
             ignored: [
                 '**/.agents/**',
                 '**/.claude/**',

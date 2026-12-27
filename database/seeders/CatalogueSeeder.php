@@ -100,7 +100,7 @@ class CatalogueSeeder extends Seeder
 
     /** The home page campaign image and brand story image (HOME-1, HOME-4). */
     private const array HOME = [
-        'home_hero' => ['photo' => ['eCAVv9PXfV0', 0.5, 0.5], 'aspect' => 3 / 2, 'path' => 'site/home-hero.jpg', 'alt' => 'A woman in a long white dress walking through a sunlit field'],
+        'home_hero' => ['photo' => ['D-ffz2ycivY', 0.5, 0.5], 'aspect' => 3 / 2, 'path' => 'site/home-hero.jpg', 'alt' => 'A model in a floral gown and a white fur stole, seated against a painted backdrop'],
         'home_story' => ['photo' => ['pkOSF1frs1g', 0.5, 0.55], 'aspect' => 1.0, 'path' => 'site/home-story.jpg', 'alt' => 'Garments hanging in a bright, minimal shop'],
     ];
 

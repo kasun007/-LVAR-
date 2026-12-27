@@ -9,6 +9,8 @@ Every photo is from [Unsplash](https://unsplash.com) and is used under the
 non-commercial use, no permission needed, attribution appreciated but not
 required. Each was checked as "Free to use under the Unsplash License" (not
 Unsplash+) on 26 December 2026, then resized to 1400px wide and re-encoded.
+The home page campaign image was checked on 27 December 2026 and kept at
+2000px wide, because it fills the whole first screen.
 
 The file name is the photo's Unsplash ID; its page is
 `https://unsplash.com/photos/<ID>`.
@@ -43,7 +45,7 @@ The file name is the photo's Unsplash ID; its page is
 | `pt3EBzQcxP0.jpg` | Polina Kuzovkova       | The linen edit (collection header) |
 | `uEDvD3dmSNk.jpg` | Priscilla Du Preez     | Office hours (collection header)   |
 | `uQtRtfFF4Qk.jpg` | Chandra Oh             | Coast weekend (collection header)  |
-| `eCAVv9PXfV0.jpg` | Kawê Rodrigues         | Home page campaign image           |
+| `D-ffz2ycivY.jpg` | sammy swae             | Home page campaign image           |
 | `pkOSF1frs1g.jpg` | Samuel Sng             | Home page brand story image        |
 
 People in these photos are models from the photographers' shoots. They do not
